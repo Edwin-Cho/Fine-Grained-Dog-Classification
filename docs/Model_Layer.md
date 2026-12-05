@@ -15,13 +15,13 @@ Input Image (224×224×3)
 │   (ImageNet Pretrained)            │
 │                                    │
 │   ┌──────────────────────────┐    │
-│   │  Conv Layers (FROZEN ❄️) │    │
+│   │  Conv Layers (FROZEN)    │    │
 │   │  - 23.5M params          │    │
 │   │  - Feature Extraction    │    │
 │   └──────────────────────────┘    │
 │              ↕                     │
 │   ┌──────────────────────────┐    │
-│   │  BN Layers (TRAINABLE 🔥)│    │
+│   │  BN Layers (TRAINABLE)   │    │
 │   │  - 1.2M params           │    │
 │   │  - 53 layers             │    │
 │   │  - Domain Adaptation     │    │
@@ -30,7 +30,7 @@ Input Image (224×224×3)
          ↓
 ┌────────────────────────────────────┐
 │   Custom Classification Head       │
-│   (ALL TRAINABLE 🔥)               │
+│   (ALL TRAINABLE)                  │
 │                                    │
 │   GlobalAveragePooling2D           │
 │            ↓                       │
@@ -66,29 +66,29 @@ Input (224×224×3)
     ↓
 ┌─────────────────────┐
 │  Conv2_x (Stage 1)  │  3 blocks
-│  - Conv + BN + ReLU │  ❄️ Conv FROZEN
-│  - Conv + BN + ReLU │  🔥 BN TRAINABLE
+│  - Conv + BN + ReLU │  Conv FROZEN
+│  - Conv + BN + ReLU │  BN TRAINABLE
 │  - Conv + BN        │
 └─────────────────────┘
     ↓
 ┌─────────────────────┐
 │  Conv3_x (Stage 2)  │  4 blocks
-│  - Conv + BN + ReLU │  ❄️ Conv FROZEN
-│  - Conv + BN + ReLU │  🔥 BN TRAINABLE
+│  - Conv + BN + ReLU │  Conv FROZEN
+│  - Conv + BN + ReLU │  BN TRAINABLE
 │  - Conv + BN        │
 └─────────────────────┘
     ↓
 ┌─────────────────────┐
 │  Conv4_x (Stage 3)  │  6 blocks
-│  - Conv + BN + ReLU │  ❄️ Conv FROZEN
-│  - Conv + BN + ReLU │  🔥 BN TRAINABLE
+│  - Conv + BN + ReLU │  Conv FROZEN
+│  - Conv + BN + ReLU │  BN TRAINABLE
 │  - Conv + BN        │
 └─────────────────────┘
     ↓
 ┌─────────────────────┐
 │  Conv5_x (Stage 4)  │  3 blocks
-│  - Conv + BN + ReLU │  ❄️ Conv FROZEN
-│  - Conv + BN + ReLU │  🔥 BN TRAINABLE
+│  - Conv + BN + ReLU │  Conv FROZEN
+│  - Conv + BN + ReLU │  BN TRAINABLE
 │  - Conv + BN        │
 └─────────────────────┘
     ↓
@@ -98,27 +98,27 @@ Feature Maps (7×7×2048)
 ### 2.2 ResNet50 레이어 통계
 
 | 구성 요소 | 레이어 수 | 파라미터 수 | Trainable |
-|-----------|-----------|-------------|-----------||
-| **Conv Layers** | 50 | 23.5M | ❄️ **FROZEN** |
-| **BN Layers** | 53 | 1.2M | 🔥 **TRAINABLE** |
-| **Activation (ReLU)** | 49 | 0 | - |
-| **MaxPool** | 1 | 0 | - |
-| **총계** | 153 | 24.7M | 1.2M (4.9%) |
+|-----------|-----------|-------------|-----------|
+| Conv Layers | 50 | 23.5M | FROZEN |
+| BN Layers | 53 | 1.2M | TRAINABLE |
+| Activation (ReLU) | 49 | 0 | - |
+| MaxPool | 1 | 0 | - |
+| 총계 | 153 | 24.7M | 1.2M (4.9%) |
 
 ---
 
 ## 3. BN-Only Fine-tuning 전략
 
-### 3.1 핵심 아이디어
+### 3.1 기본 원리
 
-**문제점**: 전통적인 Fine-tuning은 자원 소모가 큼
+**기존 방식의 한계**: 전통적인 Fine-tuning은 학습 파라미터가 많아 연산 및 메모리 소모가 크다.
 - Full Fine-tuning: 24.7M 파라미터 전체 학습
 - Top Layers Fine-tuning: 11.5M 파라미터 학습
 
-**해결책**: BatchNormalization 레이어만 선택적으로 학습
+**적용 방식**: BatchNormalization 레이어만 선택적으로 학습한다.
 - BN-Only Fine-tuning: 1.2M 파라미터만 학습 (95% 감소)
 
-### 3.2 학습 가능/불가능 레이어 분류
+### 3.2 레이어 동결 설정
 
 ```python
 # 구현 코드
@@ -126,21 +126,21 @@ base_model.trainable = True  # 전체를 trainable로 설정
 
 for layer in base_model.layers:
     if isinstance(layer, tf.keras.layers.BatchNormalization):
-        layer.trainable = True   # 🔥 BN만 학습 가능
+        layer.trainable = True   # BN만 학습 가능
     else:
-        layer.trainable = False  # ❄️ 나머지는 동결
+        layer.trainable = False  # 나머지는 동결
 ```
 
 ### 3.3 레이어별 학습 여부
 
 | Layer Type | 개수 | Trainable | 역할 |
 |------------|------|-----------|------|
-| **Conv2D** | 50 | ❄️ **FROZEN** | Feature Extraction (ImageNet 지식 유지) |
-| **BatchNormalization** | 53 | 🔥 **TRAINABLE** | Domain Statistics Adaptation |
-| **Activation (ReLU)** | 49 | - | Non-linearity |
-| **Add (Residual)** | 16 | - | Skip Connection |
-| **MaxPooling2D** | 1 | ❄️ **FROZEN** | Spatial Reduction |
-| **ZeroPadding2D** | 1 | - | Padding |
+| Conv2D | 50 | FROZEN | Feature Extraction (ImageNet 가중치 유지) |
+| BatchNormalization | 53 | TRAINABLE | Domain Statistics Adaptation |
+| Activation (ReLU) | 49 | - | Non-linearity |
+| Add (Residual) | 16 | - | Skip Connection |
+| MaxPooling2D | 1 | FROZEN | Spatial Reduction |
+| ZeroPadding2D | 1 | - | Padding |
 
 ---
 
@@ -160,7 +160,7 @@ Feature Maps from ResNet50
 └──────────────────────────────────┘
          ↓
 ┌──────────────────────────────────┐
-│  BatchNormalization (NEW) 🔥     │
+│  BatchNormalization (NEW)        │
 │  - Normalize activations         │
 │  - Params: 8,192                 │
 │  - Trainable: Yes                │
@@ -173,7 +173,7 @@ Feature Maps from ResNet50
 └──────────────────────────────────┘
          ↓
 ┌──────────────────────────────────┐
-│  Dense(512, activation='relu')🔥 │
+│  Dense(512, activation='relu')   │
 │  - Input: 2048                   │
 │  - Output: 512                   │
 │  - Params: 1,049,088             │
@@ -181,7 +181,7 @@ Feature Maps from ResNet50
 └──────────────────────────────────┘
          ↓
 ┌──────────────────────────────────┐
-│  BatchNormalization (NEW) 🔥     │
+│  BatchNormalization (NEW)        │
 │  - Normalize activations         │
 │  - Params: 2,048                 │
 │  - Trainable: Yes                │
@@ -194,7 +194,7 @@ Feature Maps from ResNet50
 └──────────────────────────────────┘
          ↓
 ┌──────────────────────────────────┐
-│  Dense(122, activation='softmax')🔥│
+│  Dense(122, activation='softmax')│
 │  - Input: 512                    │
 │  - Output: 122 (classes)         │
 │  - Params: 62,586                │
@@ -208,14 +208,14 @@ Class Probabilities (122)
 
 | 레이어 | 입력 크기 | 출력 크기 | 파라미터 수 | 계산식 |
 |--------|-----------|-----------|-------------|--------|
-| **GlobalAvgPool** | 7×7×2048 | 2048 | 0 | - |
-| **BN-1** | 2048 | 2048 | 8,192 | 2048×4 |
-| **Dropout-1** | 2048 | 2048 | 0 | - |
-| **Dense-1** | 2048 | 512 | 1,049,088 | (2048+1)×512 |
-| **BN-2** | 512 | 512 | 2,048 | 512×4 |
-| **Dropout-2** | 512 | 512 | 0 | - |
-| **Dense-2** | 512 | 122 | 62,586 | (512+1)×122 |
-| **총계** | - | - | **1,121,914** | ~1.1M |
+| GlobalAvgPool | 7×7×2048 | 2048 | 0 | - |
+| BN-1 | 2048 | 2048 | 8,192 | 2048×4 |
+| Dropout-1 | 2048 | 2048 | 0 | - |
+| Dense-1 | 2048 | 512 | 1,049,088 | (2048+1)×512 |
+| BN-2 | 512 | 512 | 2,048 | 512×4 |
+| Dropout-2 | 512 | 512 | 0 | - |
+| Dense-2 | 512 | 122 | 62,586 | (512+1)×122 |
+| 총계 | - | - | 1,121,914 | ~1.1M |
 
 ---
 
@@ -226,9 +226,9 @@ Class Probabilities (122)
 ```
 Total Parameters: 24.7M
 ┌─────────────────────────────────────────────────┐
-│ ResNet50 Conv (FROZEN ❄️)     │ 23.5M │ 95.3% │
+│ ResNet50 Conv (FROZEN)        │ 23.5M │ 95.3% │
 ├─────────────────────────────────────────────────┤
-│ ResNet50 BN (TRAINABLE 🔥)    │ 1.2M  │ 4.7%  │
+│ ResNet50 BN (TRAINABLE)       │ 1.2M  │ 4.7%  │
 └─────────────────────────────────────────────────┘
 
 Trainable: 1.2M (4.7%)
@@ -241,25 +241,25 @@ Note: Custom Head BN layers are included in ResNet50 BN count
 
 | 전략 | Trainable Params | 비율 | 메모리 (추정) | 학습 시간 (실측) |
 |------|------------------|------|---------------|------------------|
-| **Full Fine-tuning** | 24.7M | 99.8% | ~8GB | 4.0h |
-| **BN-Only (Ours)** 🔥 | **1.2M** | **4.7%** | **~3GB** | **2.7h** |
+| Full Fine-tuning | 24.7M | 99.8% | ~8GB | 4.0h |
+| BN-Only (Ours) | 1.2M | 4.7% | ~3GB | 2.7h |
 
 ### 5.3 효율성 지표
 
 ```
 Parameter Efficiency:
 Full Fine-tuning (24.7M) ████████████████████████ 100%
-BN-Only (1.2M)          █░░░░░░░░░░░░░░░░░░░░░░░ 4.7% ⭐
+BN-Only (1.2M)          █░░░░░░░░░░░░░░░░░░░░░░░ 4.7%
                         (-95.3% reduction)
 
 Memory Efficiency (추정):
 Full Fine-tuning (~8GB) ████████████ 100%
-BN-Only (~3GB)         ████░░░░░░░░  37% ⭐
+BN-Only (~3GB)         ████░░░░░░░░  37%
                        (-62.5% reduction)
 
 Time Efficiency (실측):
 Full Fine-tuning (4.0h) ████████████ 100%
-BN-Only (2.7h)         ████████░░░░  67% ⭐
+BN-Only (2.7h)         ████████░░░░  67%
                        (-32.5% reduction)
 ```
 
@@ -273,12 +273,12 @@ BN-Only (2.7h)         ████████░░░░  67% ⭐
 Input Distribution (ImageNet)
          ↓
 ┌──────────────────────────────┐
-│  Convolution Layer ❄️        │  Frozen weights
+│  Convolution Layer (Frozen)  │  Frozen weights
 │  (Learned from ImageNet)     │  (Feature extraction)
 └──────────────────────────────┘
          ↓
 ┌──────────────────────────────┐
-│  BatchNormalization 🔥       │  Trainable params
+│  BatchNormalization          │  Trainable params
 │  γ (scale): learnable        │  → Domain adaptation
 │  β (shift): learnable        │  → Statistics alignment
 └──────────────────────────────┘
@@ -289,9 +289,9 @@ Output Distribution (Dogs)
 ### 6.2 BN 학습의 효과
 
 **ImageNet → Dogs Domain Shift**:
-1. **문제**: ImageNet과 Dogs 데이터셋의 통계적 분포 차이
-2. **해결**: BN의 γ(scale), β(shift) 파라미터 학습으로 분포 조정
-3. **결과**: Conv 가중치는 유지하면서도 새 도메인에 적응
+1. **원인**: ImageNet과 Dogs 데이터셋 간 통계적 분포 차이
+2. **조정**: BN의 γ(scale), β(shift) 파라미터 학습으로 출력 분포 보정
+3. **결과**: Conv 가중치를 동결한 상태에서도 새 도메인에 적응
 
 **수식**:
 ```
@@ -299,7 +299,7 @@ BN(x) = γ * (x - μ) / σ + β
 
 여기서:
 - μ, σ: Batch 통계 (학습 중 업데이트)
-- γ, β: 학습 가능 파라미터 🔥
+- γ, β: 학습 가능 파라미터
 ```
 
 ---
@@ -325,9 +325,9 @@ def create_custom_model_bn_only(num_classes: int) -> tf.keras.Model:
     
     for layer in base_model.layers:
         if isinstance(layer, tf.keras.layers.BatchNormalization):
-            layer.trainable = True   # 🔥 BN만 학습
+            layer.trainable = True   # BN만 학습
         else:
-            layer.trainable = False  # ❄️ Conv 등은 동결
+            layer.trainable = False  # Conv 등은 동결
     
     # 3. Custom Head 추가
     model = tf.keras.Sequential([
@@ -427,35 +427,33 @@ print(f"Confidence: {confidence:.2%}")
 
 ---
 
-## 9. 핵심 기여점
+## 9. 실험 결과 요약
 
-### 9.1 BN-Only 전략의 우수성
+### 9.1 BN-Only 전략 비교
 
-| 측면 | 기여 내용 |
-|------|-----------|
-| **자원 효율성** | 학습 파라미터 95.3% 감소 (24.7M → 1.2M) |
-| **메모리 절약** | GPU 메모리 62.5% 감소 (~8GB → ~3GB) |
-| **학습 속도** | 학습 시간 32.5% 단축 (4.0h → 2.7h) |
-| **성능 보고** | 전체 Val Acc(122 classes) 72.63%, Top-25 macro acc 78.76% (근거: `AI_Benchmark/ablation_results/bn_only/`) |
-| **Domain Adaptation** | BN 통계 조정으로 새 도메인 적응 |
+| 측면 | 결과 |
+|------|------|
+| 파라미터 수 | 학습 파라미터 95.3% 감소 (24.7M → 1.2M) |
+| 메모리 사용량 | GPU 메모리 62.5% 감소 (~8GB → ~3GB) |
+| 학습 속도 | 학습 시간 32.5% 단축 (4.0h → 2.7h) |
+| 성능 | 전체 Val Acc(122 classes) 72.63%, Top-25 macro acc 78.76% (근거: `AI_Benchmark/ablation_results/bn_only/`) |
+| Domain Adaptation | BN 통계 조정으로 새 도메인 적응 |
 
-### 9.2 실용적 가치
+### 9.2 실행 환경 및 배포 특성
 
-✅ **일반 노트북에서 학습 가능**
+**저사양 GPU 환경에서 학습 가능**:
 - GTX 1650 4GB GPU
 - 8GB RAM
 - 2.6시간 학습 완료
 
-✅ **Edge Device 배포 가능**
+**Edge Device 배포 가능**:
 - 모델 크기: ~100MB
 - 추론 속도: ~20ms/image
-- 모바일 앱, 임베디드 시스템 적용
+- 모바일 앱, 임베디드 시스템 적용 가능
 
 ---
 
-## 10. 시각화 요약
-
-### 10.1 한눈에 보는 BN-Only 전략
+## 10. 구조 요약
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -465,29 +463,29 @@ print(f"Confidence: {confidence:.2%}")
         ┌───────────────────┴───────────────────┐
         │     ResNet50 Base Model (24.7M)      │
         │  ┌─────────────────────────────────┐ │
-        │  │ Conv Layers (23.5M) ❄️ FROZEN  │ │
+        │  │ Conv Layers (23.5M) FROZEN      │ │
         │  └─────────────────────────────────┘ │
         │               ↕ ↕ ↕                  │
         │  ┌─────────────────────────────────┐ │
-        │  │ BN Layers (1.2M) 🔥 TRAINABLE  │ │
+        │  │ BN Layers (1.2M) TRAINABLE      │ │
         │  └─────────────────────────────────┘ │
         └───────────────────┬───────────────────┘
                             │
         ┌───────────────────┴───────────────────┐
-        │    Custom Head (1.1M) 🔥 TRAINABLE   │
+        │    Custom Head (1.1M) TRAINABLE      │
         │  GAP → BN → Drop → Dense → BN → Drop │
         └───────────────────┬───────────────────┘
                             │
                  Output (122 classes)
 
-💡 핵심: Conv는 동결, BN만 학습하여 자원 효율성 극대화
+요약: Conv 레이어를 동결하고 BN 레이어만 학습해 연산량과 메모리 사용량을 줄임
 ```
 
 ---
 
 ## Reference
 
-이 모델 구조는 다음 논문의 아이디어를 기반으로 구현되었습니다:
+참고 논문:
 
 [1] He, K., Zhang, X., Ren, S., & Sun, J. (2016). "Deep Residual Learning for Image Recognition." *CVPR 2016*.
 

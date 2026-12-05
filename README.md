@@ -9,9 +9,9 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20301203-blue)](https://doi.org/10.5281/zenodo.20301203)
 
-A comprehensive dog breed classification system featuring **experimentally validated** resource-efficient BN-Only fine-tuning technique.
+Dog breed classification system using resource-efficient BN-Only fine-tuning on ResNet50.
 
-## 📌 Project Context
+## Project Context
 
 This repository is the **AI model optimization component** extracted from
 [ComeBackHome](https://github.com/zivro-team/ComeBackHome-backend-ai) —
@@ -23,13 +23,13 @@ feature extraction for similarity search, and a web client interface.
 **This repo focuses specifically on the BN-Only fine-tuning research**,
 which reduced trainable parameters by 95.3% while enabling training on consumer GPUs (4GB VRAM).
 
-## 📹 Presentations
+## Presentations
 
 - **Missing Dog Auto-Matching System via Multi-Ensemble & Metadata Analysis**: [YouTube](https://youtu.be/SiTr1ALdPEc)
 
-## ⚡ Key Achievements (Experimentally Validated)
+## Key Results
 
-### 🔥 BN-Only Fine-tuning Results (Actual Measurements)
+### BN-Only Fine-tuning Results
 
 **Metric definition & evidence (BN-only)**:
 - **[Overall validation accuracy (122 classes)]**: `72.63%` (see `AI_Benchmark/ablation_results/bn_only/results.npy`)
@@ -52,14 +52,14 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 | **GPU Memory (Est.)** | **~3GB** | ~8GB | **-62%** |
 | **Training Time (Actual)** | **2.7h** | 4.0h | **-33%** |
 
-**Key Findings**:
-- ✅ **95.3% trainable parameter reduction** while **exceeding** Full FT accuracy (+0.10%p)
-- ✅ **Near-zero overfitting**: Train-Val gap +0.6% vs +23.7% for Full FT
-- ✅ **Reproducible**: training history JSON + random seed 42
+**Summary**:
+- 95.3% trainable parameter reduction while maintaining Full FT accuracy (+0.10%p)
+- Minimal overfitting: Train-Val gap +0.6% vs +23.7% for Full FT
+- Reproducible setup: training history JSON and fixed random seed 42
 
-📊 **Detailed Results**: See [Ablation Study Scripts](scripts/README.md) and [AI Benchmark Results](AI_Benchmark/README.md)
+**Detailed Results**: See [Ablation Study Scripts](scripts/README.md) and [AI Benchmark Results](AI_Benchmark/README.md)
 
-### 📊 Experimental Results Comparison
+### Experimental Results Comparison
 
 ![Accuracy & Parameters](docs/figures/bn_vs_full_acc_params.png)
 
@@ -69,113 +69,113 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 
 ---
 
-## 🚀 Features
+## Features
 
 ### Core Functionality
-- **ResNet50-based Transfer Learning**: Pre-trained model fine-tuned for dog breed classification
-- **🔥 Resource-Efficient BN-Only Fine-tuning**: Novel strategy that trains only BatchNormalization layers (**Experimentally Validated**)
-  - 95.3% reduction in trainable parameters (24.7M → 1.2M) ✅
-  - 62% reduction in GPU memory usage (~8GB → ~3GB) ✅
-  - 33% faster training time (4.0h → 2.7h) ✅
-  - Near-zero overfitting (Train-Val gap +0.6%) ✅
-- **Confidence Analysis**: Automatic confidence level assessment with recommendations
-- **Batch Processing**: Support for multiple image predictions
+- **ResNet50 Transfer Learning**: ImageNet-pretrained ResNet50 fine-tuned for dog breed classification
+- **BN-Only Fine-tuning**: Trains only BatchNormalization layers while keeping convolutional weights frozen
+  - 95.3% reduction in trainable parameters (24.7M → 1.2M)
+  - 62% reduction in GPU memory usage (~8GB → ~3GB)
+  - 33% faster training time (4.0h → 2.7h)
+  - Train-Val gap reduced to +0.6%
+- **Confidence Analysis**: Confidence level assessment with recommendations
+- **Batch Processing**: Multiple image predictions
 
 ### Advanced Analysis
-- **GradCAM Visualization**: Model interpretability through gradient-weighted class activation mapping
-- **Confusion Matrix**: Comprehensive performance evaluation
-- **Misclassified Sample Analysis**: Detailed analysis of prediction errors
-- **Model Complexity Analysis**: Layer-wise parameter and computation analysis
+- **GradCAM Visualization**: Gradient-weighted class activation mapping for interpretability
+- **Confusion Matrix**: Top-25 and per-class evaluation
+- **Misclassified Sample Analysis**: Breakdown of prediction errors
+- **Model Complexity Analysis**: Layer-wise parameter and computation counts
 
 ### System Features
-- **Modular Architecture**: Clean separation of concerns across multiple modules
-- **Comprehensive Logging**: Structured logging with file and console output
-- **Error Handling**: Robust error handling with detailed error messages
-- **Type Safety**: Complete type hints for better code reliability
+- **Modular Structure**: Split across `config/`, `core/`, `analysis/`, `utils/`, and `cli/`
+- **Logging**: Structured file and console logging
+- **Input Validation**: File path and image format validation with error messages
+- **Type Annotations**: Type hints across core and utility modules
 
-## 🏗️ Model Architecture
+## Model Architecture
 
 ### BN-Only Fine-tuning Strategy
 
 ![BN-Only Architecture](docs/figures/architecture.png)
 
-**Core Idea**: Freeze Convolutional layers (❄️) and train only BatchNormalization layers (🔥)
+**Core Idea**: Freeze convolutional layers and train only BatchNormalization layers.
 
-- **Frozen Layers**: Conv layers (23.5M params) - Preserve ImageNet knowledge
-- **Trainable Layers**: BN layers (1.2M params) - Domain adaptation
+- **Frozen Layers**: Conv layers (23.5M params) - preserve ImageNet features
+- **Trainable Layers**: BN layers (1.2M params) - domain adaptation
 - **Custom Head**: GAP → BN → Dropout → Dense → BN → Dropout → Dense(122)
 
-**Benefits**:
-- Extreme efficiency with 95.3% parameter reduction
-- Frozen backbone acts as implicit regularizer
-- Training possible on consumer laptops
+**Key Properties**:
+- 95.3% parameter reduction
+- Frozen backbone acts as an implicit regularizer
+- Fits within 4GB VRAM consumer GPUs
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Fine-Grained-Dog-Classification/
-├── 📁 scripts/                   # Ablation Study Scripts ⭐
-│   ├── README.md / README.ko.md # Script guides
-│   ├── train_simple.py          # BN-Only training
-│   ├── train_full_finetuning.py # Full FT training (35ep)
-│   ├── train_head_only.py       # Head-Only ablation baseline
-│   └── compare_bn_vs_full.py    # Results comparison
+├── scripts/                      # Ablation study scripts *
+│   ├── README.md / README.ko.md  # Script guides
+│   ├── train_simple.py           # BN-Only training
+│   ├── train_full_finetuning.py  # Full FT training (35ep)
+│   ├── train_head_only.py        # Head-Only ablation baseline
+│   └── compare_bn_vs_full.py     # Results comparison
 │
-├── 📁 ablation_results/          # Experimental Results ⭐
+├── ablation_results/             # Experimental results *
 │   ├── bn_vs_full_comparison.png
 │   ├── train_val_comparison.png
-│   ├── bn_only/                 # BN-Only results (73.50%, 35ep)
-│   ├── head_only/               # Head-Only ablation (7.06%, 35ep)
-│   ├── full_finetuning/         # Full FT original results
-│   └── full_finetuning_35ep/    # Full FT 35ep results (73.40%)
+│   ├── bn_only/                  # BN-Only results (73.50%, 35ep)
+│   ├── head_only/                # Head-Only ablation (7.06%, 35ep)
+│   ├── full_finetuning/          # Full FT original results
+│   └── full_finetuning_35ep/     # Full FT 35ep results (73.40%)
 │
-├── 📁 AI_Benchmark/              # Performance Metrics & Viz ⭐
-│   ├── README.md / README.ko.md # Benchmark guides
-│   ├── metrics/                 # F1, confusion matrix
-│   └── model_visualizations/    # Architecture diagrams
+├── AI_Benchmark/                 # Performance metrics & plots *
+│   ├── README.md / README.ko.md  # Benchmark guides
+│   ├── metrics/                  # F1, confusion matrix
+│   └── model_visualizations/     # Architecture diagrams
 │
-├── 📁 Dataset_Stanford/          # Dataset
-│   └── Stanford_Images/         # 122 breeds (20,753 images)
+├── Dataset_Stanford/             # Dataset
+│   └── Stanford_Images/          # 122 breeds (20,753 images)
 │
-├── 📁 config/                    # Configuration
-│   ├── settings.py              # Config class
-│   └── logging_config.py        # Logging setup
+├── config/                       # Configuration
+│   ├── settings.py               # Config class
+│   └── logging_config.py         # Logging setup
 │
-├── 📁 core/                      # Core functionality
-│   ├── model.py                 # Model loading
-│   ├── prediction.py            # Prediction logic
-│   └── data_processing.py       # Preprocessing
+├── core/                         # Core functionality
+│   ├── model.py                  # Model loading
+│   ├── prediction.py             # Prediction logic
+│   └── data_processing.py        # Preprocessing
 │
-├── 📁 analysis/                  # Evaluation & visualization
-│   ├── evaluation.py            # Model evaluation
-│   └── visualization.py         # Visualizations
+├── analysis/                     # Evaluation & visualization
+│   ├── evaluation.py             # Model evaluation
+│   └── visualization.py          # Visualizations
 │
-├── 📁 utils/                     # Utilities
-│   ├── system_utils.py          # GPU setup
-│   └── file_utils.py            # File validation
+├── utils/                        # Utilities
+│   ├── system_utils.py           # GPU setup
+│   └── file_utils.py             # File validation
 │
-├── 📁 cli/                       # CLI interface
-│   └── interface.py             # CLI implementation
+├── cli/                          # CLI interface
+│   └── interface.py              # CLI implementation
 │
 ├── main.py                       # CLI entry point
-├── docs/                         # Documentation 📖
-│   ├── README.md / README.ko.md # Documentation index
-│   ├── ABLATION_STUDY_GUIDE.md  # Ablation guide
+├── docs/                         # Documentation
+│   ├── README.md / README.ko.md  # Documentation index
+│   ├── ABLATION_STUDY_GUIDE.md   # Ablation guide
 │   ├── CNN_Optimization_Paper_Structure.md # Paper structure
-│   ├── DATASET_SETUP.md         # Dataset setup guide
-│   ├── Dataset.md               # Dataset description
-│   ├── Model_Layer.md           # Model architecture
-│   └── GITHUB_PUSH_CHECKLIST.md # Push checklist
+│   ├── DATASET_SETUP.md          # Dataset setup guide
+│   ├── Dataset.md                # Dataset description
+│   ├── Model_Layer.md            # Model architecture
+│   └── GITHUB_PUSH_CHECKLIST.md  # Push checklist
 ├── requirements.txt              # Dependencies
 ├── README.md                     # English README (this file)
 └── README.ko.md                  # Korean README
 ```
 
-⭐ = Ablation Study core folders
+`*` = Ablation study directories
 
-## 🛠️ Installation
+## Installation
 
 ### Prerequisites
 - Python 3.8 or higher
@@ -194,7 +194,7 @@ pip install -r requirements.txt
 ```
 
 ### Step 3: Setup Dataset
-⚠️ **Important**: The dataset is not included in this repository due to size.
+**Note**: The dataset is not included in this repository due to size.
 
 **Quick Setup**:
 ```bash
@@ -209,7 +209,7 @@ mv Images Dataset_Stanford/Stanford_Images
 export DATASET_PATH="/path/to/your/dataset"
 ```
 
-📖 **Detailed Instructions**: See [DATASET_SETUP.md](docs/DATASET_SETUP.md)
+**Detailed Instructions**: See [DATASET_SETUP.md](docs/DATASET_SETUP.md)
 
 ### Optional: GPU Support
 For GPU acceleration, install TensorFlow with GPU support:
@@ -217,7 +217,7 @@ For GPU acceleration, install TensorFlow with GPU support:
 pip install tensorflow-gpu>=2.8.0
 ```
 
-## 🎯 Usage
+## Usage
 
 ### Command Line Interface
 
@@ -266,7 +266,7 @@ results = perform_prediction(model, "/path/to/image.jpg", class_names)
 visualize_gradcam(model, "/path/to/image.jpg", class_idx=0)
 ```
 
-## 📊 Model Information
+## Model Information
 
 ### Architecture
 - **Base Model**: ResNet50 pre-trained on ImageNet
@@ -276,7 +276,7 @@ visualize_gradcam(model, "/path/to/image.jpg", class_idx=0)
 
 ### Fine-tuning Strategies
 
-#### 🔥 BN-Only Fine-tuning (Recommended for Resource-Constrained Environments)
+#### BN-Only Fine-tuning (Recommended for Resource-Constrained Environments)
 ```python
 from core import create_custom_model_bn_only
 model = create_custom_model_bn_only(num_classes=120)
@@ -305,10 +305,7 @@ model = create_custom_model(num_classes=120)
 - **Early Stopping**: Patience of 10 epochs
 - **Learning Rate Reduction**: Factor 0.1 with patience 3
 
-### Performance Features
-
-
-## 🔧 Configuration
+## Configuration
 
 ### Settings Customization
 Edit `config/settings.py` to customize:
@@ -338,7 +335,7 @@ Customize logging in `config/logging_config.py`:
 - Output: Console and file logging
 - Format: Timestamp, level, function name, message
 
-## 📈 Advanced Features
+## Advanced Features
 
 ### Model Interpretability
 - **GradCAM**: Visualizes important image regions
@@ -350,7 +347,7 @@ Customize logging in `config/logging_config.py`:
 - **Per-class Metrics**: Precision, recall, F1-score
 - **Misclassified Analysis**: Error pattern identification
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -382,13 +379,13 @@ python main.py --train
 python main.py --log-level DEBUG --verbose image.jpg
 ```
 
-## 📝 Development
+## Development
 
 ### Code Quality
-- **Type Hints**: Complete type annotations
-- **Docstrings**: Comprehensive documentation
-- **Error Handling**: Robust exception management
-- **Logging**: Structured logging throughout
+- **Type Hints**: Type annotations across modules
+- **Docstrings**: Module and function docstrings
+- **Error Handling**: Input validation and exception handling
+- **Logging**: File and console logging
 
 ### Testing
 ```bash
@@ -411,7 +408,7 @@ black dog_breed_classifier_v3_5/
 flake8 dog_breed_classifier_v3_5/
 ```
 
-## 🔄 Migration from V2_3_5
+## Migration from V2_3_5
 
 This modular version maintains API compatibility with the original single-file V2_3_5:
 
@@ -423,17 +420,13 @@ from V2_3_5_AI_Practical_Refactor import predict_breed
 from dog_breed_classifier_v3_5 import predict_breed
 ```
 
-## 📄 License
+## License
 
 This project is part of the AI Performance Metrics research initiative.
 
-## 🤝 Contributing
+## Contributing
 
-1. Follow the modular architecture principles
-2. Add comprehensive type hints and docstrings
-3. Include appropriate error handling and logging
+1. Follow the modular directory structure
+2. Add type hints and docstrings
+3. Include error handling and logging
 4. Update tests and documentation
-
----
-
-**Dog Breed Classifier V3.5** - Advanced, Modular, and Maintainable 🐕

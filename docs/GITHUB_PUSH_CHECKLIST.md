@@ -1,6 +1,6 @@
 # GitHub Push Checklist
 
-## ✅ Pre-Push Checklist
+## Pre-Push Checklist
 
 ### 1. Dataset Exclusion
 - [x] `Dataset_Stanford/` added to `.gitignore`
@@ -9,7 +9,7 @@
 - [x] README updated with dataset setup guide
 
 ### 2. Large Files Excluded
-Check `.gitignore` includes:
+Check that `.gitignore` includes:
 - [x] `*.h5` (model files)
 - [x] `*.npy` (numpy arrays)
 - [x] `Dataset_Stanford/` (dataset folder)
@@ -19,7 +19,7 @@ Check `.gitignore` includes:
 ### 3. Code Quality
 - [x] All scripts use relative paths or environment variables
 - [x] No absolute paths (e.g., `/Users/...`)
-- [x] All Python scripts have proper docstrings
+- [x] All Python scripts have docstrings
 - [x] Comments in English
 
 ### 4. Documentation
@@ -54,7 +54,7 @@ These should be excluded by `.gitignore`:
 
 ---
 
-## 🚀 Push Commands
+## Push Commands
 
 ### Initial Setup
 ```bash
@@ -75,7 +75,7 @@ git check-ignore Dataset_Stanford/
 # Check if .h5 files are ignored
 git check-ignore ablation_results/bn_only/*.h5
 
-# Should both return the file paths if ignored correctly
+# Both commands should return the paths if ignored correctly
 ```
 
 ### Add and Commit
@@ -90,7 +90,7 @@ git status
 git commit -m "feat: Add BN-Only fine-tuning with ablation study results
 
 - Implement BN-Only and Full Fine-tuning training scripts
-- Add experimentally validated results (72.72% vs 73.19%)
+- Add ablation study results (72.72% vs 73.19%)
 - Include visualization and comparison tools
 - Document 95.3% parameter reduction with 20x efficiency gain
 - Add bilingual documentation (English + Korean)
@@ -109,7 +109,7 @@ git push -u origin main
 
 ---
 
-## 📦 Repository Size Check
+## Repository Size Check
 
 Expected repository size: **< 50MB**
 
@@ -124,9 +124,9 @@ du -sh .git/
 
 ---
 
-## 🔍 Final Verification
+## Final Verification
 
-After push, verify on GitHub:
+After pushing, verify on GitHub:
 
 1. **README renders correctly** with badges
 2. **Images display** (architecture diagram, comparison plots)
@@ -137,7 +137,7 @@ After push, verify on GitHub:
 
 ---
 
-## 📝 GitHub Repository Settings
+## GitHub Repository Settings
 
 ### Recommended Settings
 
@@ -147,16 +147,16 @@ After push, verify on GitHub:
 - Topics: `deep-learning`, `cnn`, `fine-tuning`, `batch-normalization`, `resnet50`, `dog-breed-classification`, `parameter-optimization`
 
 **README Sections**:
-- ✅ Badges at top
-- ✅ Architecture diagram
-- ✅ Experimental results
-- ✅ Installation guide
-- ✅ Usage examples
-- ✅ Dataset setup instructions
+- Badges at top
+- Architecture diagram
+- Experimental results
+- Installation guide
+- Usage examples
+- Dataset setup instructions
 
 ---
 
-## ⚠️ Common Issues
+## Common Issues
 
 ### Issue: "fatal: remote origin already exists"
 ```bash
@@ -185,16 +185,11 @@ git commit -m "Remove dataset from tracking"
 
 ---
 
-## ✅ Success Criteria
+## Success Criteria
 
-Your push is successful if:
-- ✅ Repository size < 50MB
-- ✅ Dataset NOT in repository
-- ✅ All documentation renders correctly
-- ✅ Images display properly
-- ✅ Code works with environment variable
-- ✅ Users can follow DATASET_SETUP.md to reproduce
-
----
-
-**Ready to push?** Follow the commands above! 🚀
+- Repository size < 50MB
+- Dataset NOT in repository
+- All documentation renders correctly
+- Images display properly
+- Code works with environment variable
+- Users can follow `DATASET_SETUP.md` to reproduce

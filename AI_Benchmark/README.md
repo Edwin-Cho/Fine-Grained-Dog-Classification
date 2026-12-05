@@ -4,69 +4,66 @@
 
 This directory contains visualization results and performance metrics for the BN-Only fine-tuning model.
 
-## 📂 Directory Structure
+## Directory Structure
 
 ```
 AI_Benchmark/
 ├── metrics/                      # Performance metrics and visualizations
-│   ├── f1_score_distribution.png         ✅ Paper: Class-wise F1 scores
-│   ├── normalized_confusion_matrix.png   ✅ Paper: Top-25 confusion matrix
-│   ├── result_2.png                      ✅ Prediction example (Jindo)
-│   ├── Custom_CNN_Matrix.png             ⚠️  Legacy
-│   ├── confusion_matrix.png              ⚠️  Legacy
-│   ├── result_1.jpeg                     ⚠️  Legacy
-│   ├── result_3.png                      ⚠️  Legacy
-│   └── result_terminal.png               ⚠️  Legacy
+│   ├── f1_score_distribution.png         [Paper] Class-wise F1 scores
+│   ├── normalized_confusion_matrix.png   [Paper] Top-25 confusion matrix
+│   ├── result_2.png                      [Paper] Prediction example (Jindo)
+│   ├── Custom_CNN_Matrix.png             [Legacy]
+│   ├── confusion_matrix.png              [Legacy]
+│   ├── result_1.jpeg                     [Legacy]
+│   ├── result_3.png                      [Legacy]
+│   └── result_terminal.png               [Legacy]
 │
 └── model_visualizations/         # Model architecture diagrams
-    ├── custom_architecture_diagram.png   ✅ Paper: BN-Only architecture
-    └── parameter_distribution.png        ✅ Paper: Parameter comparison
-
-✅ = Recommended for paper
-⚠️  = Legacy files (can be removed)
+    ├── custom_architecture_diagram.png   [Paper] BN-Only architecture
+    └── parameter_distribution.png        [Paper] Parameter comparison
 ```
 
 ---
 
-## 📊 Metrics
+## Metrics
 
 ### Performance Visualizations
 
-#### `f1_score_distribution.png` ✅ **Recommended**
+#### `f1_score_distribution.png` (Recommended)
 - **Description**: Distribution of F1 scores across all 122 dog breeds
-- **Key Insight**: Most breeds achieve F1 > 0.92, showing balanced performance
+- **Summary**: Most breeds achieve F1 > 0.92
 - **Paper Usage**: Section 3 (Results) - Class-wise performance analysis
 - **Size**: 90 KB
 
-#### `normalized_confusion_matrix.png` ✅ **Recommended**
+#### `normalized_confusion_matrix.png` (Recommended)
 - **Description**: Normalized confusion matrix for top-25 classes
-- **Key Insight**: Strong diagonal, minimal off-diagonal confusion
+- **Summary**: Strong diagonal with low off-diagonal confusion
 - **Paper Usage**: Section 3 (Results) - Detailed performance analysis
 - **Size**: 856 KB
 
-#### `result_2.png` ✅ **Optional**
+#### `result_2.png` (Optional)
 - **Description**: Prediction example for Korean Jindo dog
-- **Key Insight**: Qualitative demonstration of model capability
+- **Summary**: Qualitative prediction example
 - **Paper Usage**: Appendix or Discussion section
 - **Size**: 197 KB
 
 ---
 
-## 🏗️ Model Visualizations
+## Model Visualizations
 
 ### Architecture Diagrams
 
-#### `custom_architecture_diagram.png` ✅ **Highly Recommended**
+#### `custom_architecture_diagram.png` (Recommended)
 - **Description**: BN-Only fine-tuning architecture diagram
 - **Content**:
   - ResNet50 base model structure
-  - Frozen Conv layers (❄️)
-  - Trainable BN layers (🔥)
+  - Frozen Conv layers
+  - Trainable BN layers
   - Custom classification head
 - **Paper Usage**: Section 2 (Methodology) - Main architecture figure
 - **Size**: 430 KB
 
-#### `parameter_distribution.png` ✅ **Recommended**
+#### `parameter_distribution.png` (Recommended)
 - **Description**: Parameter distribution comparison
 - **Content**:
   - BN-Only: 1.2M (4.7%)
@@ -77,7 +74,7 @@ AI_Benchmark/
 
 ---
 
-## 📝 Usage in Paper
+## Usage in Paper
 
 ### Main Figures
 
@@ -105,9 +102,9 @@ AI_Benchmark/
 
 ---
 
-## 🗑️ Legacy Files
+## Legacy Files
 
-The following files are from previous experiments and can be safely removed:
+The following files are from earlier experiments and can be removed:
 
 - `Custom_CNN_Matrix.png` - Old custom CNN confusion matrix
 - `confusion_matrix.png` - Duplicate/older version
@@ -123,7 +120,7 @@ rm Custom_CNN_Matrix.png confusion_matrix.png result_1.jpeg result_3.png result_
 
 ---
 
-## 📊 Performance Summary
+## Performance Summary
 
 **Model**: BN-Only Fine-tuning (ResNet50)
 - **Validation Accuracy**: 72.72%
@@ -139,17 +136,13 @@ rm Custom_CNN_Matrix.png confusion_matrix.png result_1.jpeg result_3.png result_
 
 ---
 
-## 🎨 Figure Quality
+## Figure Specifications
 
-All figures are high-resolution (300 DPI) and publication-ready:
-- PNG format for lossless quality
-- Clear labels and legends
-- Consistent color scheme
-- Professional appearance
+All figures are exported at 300 DPI in lossless PNG format with consistent labels, legends, and color schemes.
 
 ---
 
-## 📖 Related Documentation
+## Related Documentation
 
 - [Ablation Study Scripts](../scripts/README.md)
 - [Model Architecture](../docs/Model_Layer.md)

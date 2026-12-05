@@ -2,14 +2,14 @@
 
 > **English** | [한국어](README.ko.md)
 
-This directory contains detailed documentation for the Fine-Grained Dog Classification project.
+This directory contains documentation for the Fine-Grained Dog Classification project.
 
-## 📚 Documents
+## Documents
 
 ### Research & Paper
 
 #### [CNN_Optimization_Paper_Structure.md](CNN_Optimization_Paper_Structure.md)
-- **Description**: Complete paper structure with experimental results
+- **Description**: Paper structure with experimental results
 - **Content**: Abstract, Methodology, Results, Discussion
 - **For**: Paper writing, research presentation
 - **Language**: Korean
@@ -17,9 +17,9 @@ This directory contains detailed documentation for the Fine-Grained Dog Classifi
 ### Experimental Guides
 
 #### [ABLATION_STUDY_GUIDE.md](ABLATION_STUDY_GUIDE.md)
-- **Description**: Complete guide for ablation study
+- **Description**: Guide for reproducing and analyzing the ablation study
 - **Content**: Experimental setup, results, analysis
-- **Status**: ✅ Completed (2025.11.08)
+- **Status**: Completed (2025.11.08)
 - **Language**: Korean
 
 ### Dataset Documentation
@@ -31,14 +31,14 @@ This directory contains detailed documentation for the Fine-Grained Dog Classifi
 - **Size**: ~750MB dataset
 
 #### [Dataset.md](Dataset.md)
-- **Description**: Detailed dataset description
+- **Description**: Dataset description
 - **Content**: 122 breeds, statistics, augmentation
 - **Language**: Korean
 
 ### Model Architecture
 
 #### [Model_Layer.md](Model_Layer.md)
-- **Description**: Detailed model architecture explanation
+- **Description**: Model architecture explanation
 - **Content**: BN-Only strategy, layer breakdown, parameters
 - **Language**: Korean
 
@@ -51,33 +51,33 @@ This directory contains detailed documentation for the Fine-Grained Dog Classifi
 
 ---
 
-## 🎯 Quick Access
+## Quick Access
 
 ### For Researchers
-- 📄 [Paper Structure](CNN_Optimization_Paper_Structure.md) - Full paper content
-- 🔬 [Ablation Study Guide](ABLATION_STUDY_GUIDE.md) - Experiment reproduction
+- [Paper Structure](CNN_Optimization_Paper_Structure.md) - Paper outline and content
+- [Ablation Study Guide](ABLATION_STUDY_GUIDE.md) - Experiment reproduction
 
 ### For Users
-- 📦 [Dataset Setup](DATASET_SETUP.md) - Get started with data
-- 🏗️ [Model Architecture](Model_Layer.md) - Understand the model
+- [Dataset Setup](DATASET_SETUP.md) - Download and path configuration
+- [Model Architecture](Model_Layer.md) - Layer and parameter details
 
 ### For Developers
-- ✅ [GitHub Checklist](GITHUB_PUSH_CHECKLIST.md) - Before pushing code
-- 📊 [Dataset Details](Dataset.md) - Data specifications
+- [GitHub Checklist](GITHUB_PUSH_CHECKLIST.md) - Pre-push checks
+- [Dataset Details](Dataset.md) - Data specifications
 
 ---
 
-## 📖 Documentation Overview
+## Directory Structure
 
 ```
 docs/
-├── README.md (this file)           # Documentation index
-├── CNN_Optimization_Paper_Structure.md  # Research paper
-├── ABLATION_STUDY_GUIDE.md        # Experimental guide
-├── DATASET_SETUP.md               # Installation guide
-├── Dataset.md                     # Dataset description
-├── Model_Layer.md                 # Architecture details
-└── GITHUB_PUSH_CHECKLIST.md       # Development checklist
+├── README.md (this file)                  # Documentation index
+├── CNN_Optimization_Paper_Structure.md    # Research paper
+├── ABLATION_STUDY_GUIDE.md                # Experimental guide
+├── DATASET_SETUP.md                       # Installation guide
+├── Dataset.md                             # Dataset description
+├── Model_Layer.md                         # Architecture details
+└── GITHUB_PUSH_CHECKLIST.md               # Development checklist
 ```
 
 ---

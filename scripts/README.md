@@ -4,7 +4,7 @@
 
 This directory contains training and comparison scripts for the ablation study comparing BN-Only fine-tuning vs Full Fine-tuning strategies.
 
-## 📂 Files
+## Files
 
 ### Training Scripts
 
@@ -44,7 +44,7 @@ python train_full_finetuning.py
 ### Analysis Scripts
 
 #### `compare_bn_vs_full.py` - Results Comparison
-Generates publication-ready comparison figures:
+Generates comparison figures:
 - 4-panel comparison (accuracy, parameters, overfitting, efficiency)
 - Training-validation gap analysis
 - Summary statistics table
@@ -54,7 +54,7 @@ cd scripts
 python compare_bn_vs_full.py
 ```
 
-## 📊 Output
+## Output
 
 All scripts save results to `../ablation_results/`:
 
@@ -79,7 +79,7 @@ ablation_results/
     └── training_history.png
 ```
 
-## � Results
+## Results
 
 ![Accuracy & Parameters](../docs/figures/bn_vs_full_acc_params.png)
 
@@ -87,7 +87,7 @@ ablation_results/
 
 ![Training Curves](../docs/figures/training_curves.png)
 
-## �🔬 Key Findings
+## Key Findings
 
 | Metric | BN-Only | Full FT | Improvement |
 |--------|---------|---------|-------------|
@@ -96,31 +96,31 @@ ablation_results/
 | **Train-Val Gap** | +0.6% | +23.7% | **-23.1%p** |
 | **Efficiency Score** | 62.9 | 3.0 | **+21x** |
 
-### Key Insights
+### Observations
 
-1. **Parameter Optimization** ⭐
-   - 95.3% parameter reduction while **exceeding** Full FT by +0.10%p
+1. **Parameter Optimization**
+   - 95.3% parameter reduction while matching/slightly exceeding Full FT (+0.10%p)
    - Head-Only (same ~1.1M params) achieves only 7.06% — confirms BN layers are key
-   - Statistically equivalent or better performance
+   - Comparable or slightly better validation accuracy
 
-2. **Overfitting Prevention** 🔥
-   - BN-Only: Train-Val gap +0.6% (near-zero)
-   - Full FT: Train-Val gap +23.7% (severe overfitting, early stop ep24)
-   - Frozen backbone acts as implicit regularizer
+2. **Overfitting Prevention**
+   - BN-Only: Train-Val gap +0.6%
+   - Full FT: Train-Val gap +23.7% (early stop at epoch 24)
+   - Frozen backbone acts as an implicit regularizer
 
-3. **Resource Efficiency** 💡
-   - 20x efficiency improvement
-   - Training possible on consumer laptops (4GB VRAM)
+3. **Resource Efficiency**
+   - 21x efficiency score improvement (62.9 vs 3.0)
+   - Fits on consumer laptops (4GB VRAM)
    - 33% training time reduction
 
-## 📝 Notes
+## Notes
 
 - All scripts use the same dataset: `../Dataset_Stanford/Stanford_Images`
 - Training uses data augmentation (rotation, shift, zoom, flip)
 - Early stopping with patience=10 to prevent overfitting
 - Results are saved automatically after training
 
-## 🚀 Quick Start
+## Quick Start
 
 Run complete ablation study:
 
@@ -139,7 +139,7 @@ python compare_bn_vs_full.py
 
 **Total time**: ~7 hours on Apple M4 Pro GPU.
 
-## 💻 System Requirements
+## System Requirements
 
 ### BN-Only Fine-tuning
 - **GPU Memory**: ~3GB
@@ -158,7 +158,7 @@ python compare_bn_vs_full.py
   - NVIDIA GPU (8GB+)
   - Apple Silicon (16GB+ unified memory)
 
-## 📖 Additional Documentation
+## Additional Documentation
 
 - [Ablation Study Guide](../docs/ABLATION_STUDY_GUIDE.md)
 - [Model Architecture](../docs/Model_Layer.md)
@@ -166,17 +166,17 @@ python compare_bn_vs_full.py
 - [Paper Structure](../docs/CNN_Optimization_Paper_Structure.md)
 - [Documentation Index](../docs/README.md)
 
-## 🎯 Experimental Validation
+## Experiment Run Log
 
-These scripts were executed and validated on November 8, 2025:
+Scripts were executed on November 8, 2025:
 
-- ✅ **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
-- ✅ **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation baseline
-- ✅ **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
-- ✅ **Comparison Figures**: Publication-ready high-quality graphs (PDF + PNG)
-- ✅ **Reproducibility**: Random seed 42 fixed
+- **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
+- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation baseline
+- **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
+- **Comparison Figures**: Generated PDF and PNG plots
+- **Reproducibility**: Random seed fixed to 42
 
-## 📧 Contact
+## Contact
 
 For questions or issues, please use GitHub Issues.
 

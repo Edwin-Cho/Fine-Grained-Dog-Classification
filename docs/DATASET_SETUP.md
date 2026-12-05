@@ -8,7 +8,7 @@
 
 ### Stanford Dogs Dataset
 
-This project requires the **Stanford Dogs Dataset** with 2 additional Korean breeds (Jindo, Sapsaree).
+This project uses the **Stanford Dogs Dataset** extended with 2 Korean breeds (Jindo, Sapsaree).
 
 #### Option 1: Download Original + Add Korean Breeds (Recommended)
 
@@ -31,7 +31,7 @@ mv Images Dataset_Stanford/Stanford_Images
 
 #### Option 2: Use Custom Dataset Path
 
-Set environment variable:
+Set the environment variable:
 ```bash
 # Linux/Mac
 export DATASET_PATH="/path/to/your/dataset"
@@ -60,7 +60,7 @@ Dataset_Stanford/
 - **Original**: 120 breeds, ~20,580 images
 - **Extended**: 122 breeds, ~20,753 images
 - **Image Format**: JPEG
-- **Resolution**: Various (will be resized to 224×224)
+- **Resolution**: Various (resized to 224×224 during preprocessing)
 
 ---
 
@@ -68,7 +68,7 @@ Dataset_Stanford/
 
 ### Stanford Dogs 데이터셋
 
-이 프로젝트는 **Stanford Dogs 데이터셋**과 한국 견종 2개(진돗개, 삽살개)가 추가된 버전이 필요합니다.
+이 프로젝트에서는 **Stanford Dogs 데이터셋**에 한국 견종 2종(진돗개, 삽살개)을 추가한 데이터셋을 사용합니다.
 
 #### 방법 1: 원본 다운로드 + 한국 견종 추가 (권장)
 
@@ -89,9 +89,9 @@ mv Images Dataset_Stanford/Stanford_Images
 - 삽살개 이미지 다운로드: [링크 필요]
 - `Dataset_Stanford/Stanford_Images/`에 배치
 
-#### 방법 2: 커스텀 데이터셋 경로 사용
+#### 방법 2: 별도 데이터셋 경로 사용
 
-환경 변수 설정:
+환경 변수를 설정합니다:
 ```bash
 # Linux/Mac
 export DATASET_PATH="/경로/to/your/dataset"
@@ -120,7 +120,7 @@ Dataset_Stanford/
 - **원본**: 120 견종, ~20,580 이미지
 - **확장**: 122 견종, ~20,753 이미지
 - **이미지 형식**: JPEG
-- **해상도**: 다양 (224×224로 리사이즈됨)
+- **해상도**: 다양 (전처리 시 224×224로 크기 조정)
 
 ---
 
@@ -128,17 +128,15 @@ Dataset_Stanford/
 
 ### Error: "Dataset not found"
 
-**Solution**:
-1. Check if `Dataset_Stanford/Stanford_Images` exists
-2. Verify directory structure matches expected format
-3. Set `DATASET_PATH` environment variable if using custom location
+1. Check if `Dataset_Stanford/Stanford_Images` exists.
+2. Verify that the directory structure matches the expected format.
+3. Set the `DATASET_PATH` environment variable if using a custom location.
 
 ### Error: "No images found"
 
-**Solution**:
-1. Ensure images are in breed-specific subfolders
-2. Check file format (should be .jpg or .jpeg)
-3. Verify folder names follow format: `n########-breed_name/`
+1. Ensure images are inside breed-specific subfolders.
+2. Check file format (`.jpg` or `.jpeg`).
+3. Verify folder names follow the format `n########-breed_name/`.
 
 ---
 
@@ -149,4 +147,4 @@ Dataset_Stanford/
 
 ---
 
-**Note**: The dataset is approximately **~750MB** in size. Make sure you have sufficient disk space before downloading.
+**Note**: The dataset is approximately 750MB in size. Make sure you have sufficient disk space before downloading.

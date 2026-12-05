@@ -4,7 +4,7 @@
 
 이 디렉토리는 BN-Only fine-tuning과 Full Fine-tuning 전략을 비교하는 Ablation Study를 위한 학습 및 비교 스크립트를 포함합니다.
 
-## 📂 파일 구성
+## 파일 구성
 
 ### 학습 스크립트
 
@@ -54,7 +54,7 @@ cd scripts
 python compare_bn_vs_full.py
 ```
 
-## 📊 출력 결과
+## 출력 결과
 
 모든 스크립트는 결과를 `../ablation_results/`에 저장합니다:
 
@@ -79,7 +79,7 @@ ablation_results/
     └── training_history.png
 ```
 
-## 📊 결과 요약
+## 결과 요약
 
 ![Accuracy & Parameters](../docs/figures/bn_vs_full_acc_params.png)
 
@@ -87,7 +87,7 @@ ablation_results/
 
 ![Training Curves](../docs/figures/training_curves.png)
 
-## 🔬 핵심 발견
+## 핵심 발견
 
 | 지표 | BN-Only | Full FT | 개선 |
 |------|---------|---------|------|
@@ -96,31 +96,31 @@ ablation_results/
 | **학습-검증 격차** | +0.6% | +23.7% | **-23.1%p** |
 | **효율성 점수** | 62.9 | 3.0 | **+21배** |
 
-### 주요 인사이트
+### 주요 관찰
 
-1. **파라미터 최적화** ⭐
-   - 95.3% 파라미터 감소하면서 Full FT를 **+0.10%p 초과**
+1. **파라미터 최적화**
+   - 95.3% 파라미터 감소하면서 Full FT 대비 검증 정확도 +0.10%p
    - Head-Only (~1.1M params)은 7.06% 달성 — BN 레이어의 핵심 역할 확인
-   - 통계적으로 동등 이상의 성능
+   - 동등 이상의 검증 성능 유지
 
-2. **과적합 방지** 🔥
-   - BN-Only: Train-Val gap +0.6% (거의 제로)
-   - Full FT: Train-Val gap +23.7% (심각한 과적합, early stop ep24)
-   - Frozen backbone이 implicit regularizer 역할
+2. **과적합 방지**
+   - BN-Only: Train-Val gap +0.6%
+   - Full FT: Train-Val gap +23.7% (ep24에서 early stop)
+   - 동결된 backbone이 암묵적 정규화 역할 수행
 
-3. **자원 효율성** 💡
-   - 20배 효율성 향상
+3. **자원 효율성**
+   - 효율성 점수 21배 향상 (62.9 vs 3.0)
    - 일반 노트북(4GB VRAM)에서도 학습 가능
-   - 33% 학습 시간 단축
+   - 학습 시간 33% 단축
 
-## 📝 참고사항
+## 참고사항
 
 - 모든 스크립트는 동일한 데이터셋 사용: `../Dataset_Stanford/Stanford_Images`
 - 데이터 증강 적용 (회전, 이동, 확대/축소, 뒤집기)
 - Early stopping (patience=10)으로 과적합 방지
 - 학습 후 결과 자동 저장
 
-## 🚀 빠른 시작
+## 빠른 시작
 
 전체 Ablation Study 실행:
 
@@ -139,7 +139,7 @@ python compare_bn_vs_full.py
 
 **총 소요 시간**: Apple M4 Pro GPU 기준 약 7시간
 
-## 💻 시스템 요구사항
+## 시스템 요구사항
 
 ### BN-Only Fine-tuning
 - **GPU 메모리**: ~3GB
@@ -158,7 +158,7 @@ python compare_bn_vs_full.py
   - NVIDIA GPU (8GB+)
   - Apple Silicon (16GB+ unified memory)
 
-## 📖 추가 문서
+## 추가 문서
 
 - [Ablation Study 가이드](../docs/ABLATION_STUDY_GUIDE.md)
 - [모델 아키텍처](../docs/Model_Layer.md)
@@ -166,17 +166,17 @@ python compare_bn_vs_full.py
 - [논문 구조](../docs/CNN_Optimization_Paper_Structure.md)
 - [문서 색인](../docs/README.ko.md)
 
-## 🎯 실험 검증 완료
+## 실험 실행 기록
 
-이 스크립트들은 2025년 11월 8일에 실제로 실행되어 검증되었습니다:
+2025년 11월 8일 실행 결과:
 
-- ✅ **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
-- ✅ **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation 베이스라인
-- ✅ **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
-- ✅ **비교 그래프**: 논문용 고품질 그래프 생성 (PDF + PNG)
-- ✅ **재현성**: Random seed 42 고정
+- **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
+- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation 베이스라인
+- **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
+- **비교 그래프**: PDF 및 PNG 그래프 생성
+- **재현성**: Random seed 42 고정
 
-## 📧 문의
+## 문의
 
 질문이나 이슈가 있으시면 GitHub Issues를 통해 문의해주세요.
 
