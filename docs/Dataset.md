@@ -171,9 +171,8 @@ for breed in all_breeds:
 
 ### 5.3 재현성
 
-- **Random Seed**: 42
-- **Shuffle**: True (split 전 무작위 섞기)
-- 동일 seed 사용 시 동일한 split 재현 가능
+- **Split 방식**: Keras `flow_from_directory`의 `validation_split=0.2`. 클래스별 파일 정렬 순서로 결정되므로 seed 없이도 같은 split이 재현됨
+- **Random Seed**: 학습 스크립트에 seed 설정 없음(이전 문서의 'seed 42'는 사실과 달랐음). 가중치 초기화, 데이터 증강, 배치 순서는 실행마다 달라짐
 
 ---
 
@@ -375,7 +374,7 @@ print(f"Number of classes: {train_generator.num_classes}")
 - **한국 견종 추가**: 동아시아 견종 데이터 보강
 - **122 클래스로 확장**: Fine-grained 분류 난이도 유지
 - **Annotation 일관성**: Stanford Dogs XML 형식 준수
-- **실험 적합성**: BN-only fine-tuning 실험에 적합한 데이터 규모
+- **실험 적합성**: BN + Head fine-tuning 실험에 적합한 데이터 규모
 
 ### 확장 후보 견종
 

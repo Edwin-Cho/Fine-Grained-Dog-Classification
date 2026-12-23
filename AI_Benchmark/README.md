@@ -2,7 +2,7 @@
 
 > **English** | [한국어](README.ko.md)
 
-This directory contains visualization results and performance metrics for the BN-Only fine-tuning model.
+This directory contains visualization results and performance metrics for the BN + Head fine-tuning model.
 
 ## Directory Structure
 
@@ -19,7 +19,7 @@ AI_Benchmark/
 │   └── result_terminal.png               [Legacy]
 │
 └── model_visualizations/         # Model architecture diagrams
-    ├── custom_architecture_diagram.png   [Paper] BN-Only architecture
+    ├── custom_architecture_diagram.png   [Paper] BN + Head architecture
     └── parameter_distribution.png        [Paper] Parameter comparison
 ```
 
@@ -54,7 +54,7 @@ AI_Benchmark/
 ### Architecture Diagrams
 
 #### `custom_architecture_diagram.png` (Recommended)
-- **Description**: BN-Only fine-tuning architecture diagram
+- **Description**: BN + Head fine-tuning architecture diagram
 - **Content**:
   - ResNet50 base model structure
   - Frozen Conv layers
@@ -66,7 +66,7 @@ AI_Benchmark/
 #### `parameter_distribution.png` (Recommended)
 - **Description**: Parameter distribution comparison
 - **Content**:
-  - BN-Only: 1.2M (4.7%)
+  - BN + Head: 1.2M (4.7%)
   - Full Fine-tuning: 24.7M (99.8%)
   - Visual comparison of trainable vs frozen parameters
 - **Paper Usage**: Section 3 (Results) - Parameter efficiency
@@ -78,10 +78,10 @@ AI_Benchmark/
 
 ### Main Figures
 
-**Figure 1**: BN-Only Architecture
+**Figure 1**: BN + Head Architecture
 - File: `model_visualizations/custom_architecture_diagram.png`
 - Section: 2. Methodology
-- Caption: "Proposed BN-Only fine-tuning architecture. Only BatchNormalization layers (red) are trainable while Convolutional layers (blue) remain frozen."
+- Caption: "Proposed BN + Head fine-tuning architecture. BatchNormalization layers (red) and the classification head are trainable while Convolutional layers (blue) remain frozen."
 
 **Figure 2**: Parameter Efficiency
 - File: `model_visualizations/parameter_distribution.png`
@@ -122,7 +122,7 @@ rm Custom_CNN_Matrix.png confusion_matrix.png result_1.jpeg result_3.png result_
 
 ## Performance Summary
 
-**Model**: BN-Only Fine-tuning (ResNet50)
+**Model**: BN + Head Fine-tuning (ResNet50)
 - **Validation Accuracy**: 72.72%
 - **Number of Classes**: 122 (Stanford Dogs + 2 Korean breeds)
 - **Trainable Parameters**: 1.2M (4.7%)
@@ -153,4 +153,4 @@ All figures are exported at 300 DPI in lossless PNG format with consistent label
 
 **Generated**: 2025.11.08  
 **Author**: Edwin R. Cho  
-**Model**: BN-Only Fine-tuning (ResNet50)
+**Model**: BN + Head Fine-tuning (ResNet50)

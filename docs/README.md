@@ -39,7 +39,7 @@ This directory contains documentation for the Fine-Grained Dog Classification pr
 
 #### [Model_Layer.md](Model_Layer.md)
 - **Description**: Model architecture explanation
-- **Content**: BN-Only strategy, layer breakdown, parameters
+- **Content**: BN + Head strategy, layer breakdown, parameters
 - **Language**: Korean
 
 ### Development

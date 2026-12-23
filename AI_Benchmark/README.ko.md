@@ -2,7 +2,7 @@
 
 > [English Version](README.md) | **한국어**
 
-이 디렉토리는 BN-Only fine-tuning 모델의 시각화 결과와 성능 지표를 포함합니다.
+이 디렉토리는 BN + Head fine-tuning 모델의 시각화 결과와 성능 지표를 포함합니다.
 
 ## 디렉토리 구조
 
@@ -19,7 +19,7 @@ AI_Benchmark/
 │   └── result_terminal.png               [레거시]
 │
 └── model_visualizations/         # 모델 아키텍처 다이어그램
-    ├── custom_architecture_diagram.png   [논문] BN-Only 아키텍처
+    ├── custom_architecture_diagram.png   [논문] BN + Head 아키텍처
     └── parameter_distribution.png        [논문] 파라미터 비교
 ```
 
@@ -54,7 +54,7 @@ AI_Benchmark/
 ### 아키텍처 다이어그램
 
 #### `custom_architecture_diagram.png` (권장)
-- **설명**: BN-Only fine-tuning 아키텍처 다이어그램
+- **설명**: BN + Head fine-tuning 아키텍처 다이어그램
 - **내용**:
   - ResNet50 기본 모델 구조
   - 동결된 Conv 레이어
@@ -66,7 +66,7 @@ AI_Benchmark/
 #### `parameter_distribution.png` (권장)
 - **설명**: 파라미터 분포 비교
 - **내용**:
-  - BN-Only: 1.2M (4.7%)
+  - BN + Head: 1.2M (4.7%)
   - Full Fine-tuning: 24.7M (99.8%)
   - 학습 가능 vs 동결 파라미터 비교
 - **논문 활용**: Section 3 (결과) - 파라미터 효율성
@@ -78,10 +78,10 @@ AI_Benchmark/
 
 ### 메인 그림
 
-**Figure 1**: BN-Only 아키텍처
+**Figure 1**: BN + Head 아키텍처
 - 파일: `model_visualizations/custom_architecture_diagram.png`
 - 섹션: 2. 방법론
-- 캡션: "제안하는 BN-Only fine-tuning 아키텍처. BatchNormalization 레이어(빨강)만 학습 가능하며 Convolutional 레이어(파랑)는 동결됨."
+- 캡션: "제안하는 BN + Head fine-tuning 아키텍처. BatchNormalization 레이어(빨강)와 분류 헤드가 학습 가능하며 Convolutional 레이어(파랑)는 동결됨."
 
 **Figure 2**: 파라미터 효율성
 - 파일: `model_visualizations/parameter_distribution.png`
@@ -122,7 +122,7 @@ rm Custom_CNN_Matrix.png confusion_matrix.png result_1.jpeg result_3.png result_
 
 ## 성능 요약
 
-**모델**: BN-Only Fine-tuning (ResNet50)
+**모델**: BN + Head Fine-tuning (ResNet50)
 - **검증 정확도**: 72.72%
 - **클래스 수**: 122개 (Stanford Dogs + 한국 견종 2개)
 - **학습 가능 파라미터**: 1.2M (4.7%)
@@ -153,4 +153,4 @@ rm Custom_CNN_Matrix.png confusion_matrix.png result_1.jpeg result_3.png result_
 
 **생성일**: 2025.11.08  
 **저자**: Edwin R. Cho  
-**모델**: BN-Only Fine-tuning (ResNet50)
+**모델**: BN + Head Fine-tuning (ResNet50)
