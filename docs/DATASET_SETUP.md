@@ -58,7 +58,7 @@ Dataset_Stanford/
 #### Dataset Statistics
 
 - **Original**: 120 breeds, ~20,580 images
-- **Extended**: 122 breeds, ~20,753 images
+- **Extended**: 122 breeds, ~20,754 images
 - **Image Format**: JPEG
 - **Resolution**: Various (resized to 224×224 during preprocessing)
 
@@ -118,7 +118,7 @@ Dataset_Stanford/
 #### 데이터셋 통계
 
 - **원본**: 120 견종, ~20,580 이미지
-- **확장**: 122 견종, ~20,753 이미지
+- **확장**: 122 견종, ~20,754 이미지
 - **이미지 형식**: JPEG
 - **해상도**: 다양 (전처리 시 224×224로 크기 조정)
 

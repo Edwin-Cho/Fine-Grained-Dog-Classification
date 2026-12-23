@@ -139,7 +139,7 @@ Fine-Grained-Dog-Classification/
 │   └── model_visualizations/     # 아키텍처 다이어그램
 │
 ├── Dataset_Stanford/             # 데이터셋
-│   └── Stanford_Images/          # 122 견종 (20,753 images)
+│   └── Stanford_Images/          # 122 견종 (20,754 images)
 │
 ├── config/                       # 설정 관리
 │   ├── settings.py               # 설정 클래스

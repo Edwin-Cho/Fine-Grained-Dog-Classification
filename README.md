@@ -142,7 +142,7 @@ Fine-Grained-Dog-Classification/
 │   └── model_visualizations/     # Architecture diagrams
 │
 ├── Dataset_Stanford/             # Dataset
-│   └── Stanford_Images/          # 122 breeds (20,753 images)
+│   └── Stanford_Images/          # 122 breeds (20,754 images)
 │
 ├── config/                       # Configuration
 │   ├── settings.py               # Config class
