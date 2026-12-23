@@ -1,13 +1,10 @@
 # Dog Breed Classifier V3.5 - 모듈화 버전
 
-![Best Val Accuracy](https://img.shields.io/badge/Best_Val_Accuracy-73.50%25-brightgreen)
-![Top--25 Macro Accuracy](https://img.shields.io/badge/Top--25_Macro_Accuracy-78.76%25-green)
-![Parameter Reduction](https://img.shields.io/badge/Parameter_Reduction-95.3%25-blue)
-![Efficiency Score](https://img.shields.io/badge/Efficiency_Score-21x-orange)
+![Overall Val Accuracy](https://img.shields.io/badge/Overall_Val_Accuracy-72.63%25-brightgreen)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20301203-blue)](https://doi.org/10.5281/zenodo.20301203)
 
-ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-tuning 기법과 실험 결과를 정리한 저장소입니다.
+ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN + Head fine-tuning 기법과 실험 결과를 정리한 저장소입니다.
 
 ## 프로젝트 배경
 
@@ -17,7 +14,7 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 
 전체 시스템에는 FastAPI 기반 실시간 견종 매칭, ResNet50 2048차원 특성 추출을 이용한
 유사도 검색, 웹 클라이언트가 포함되어 있습니다.
-**이 레포는 BN-Only fine-tuning 연구에 집중**하며,
+**이 레포는 BN + Head fine-tuning 연구에 집중**하며,
 학습 파라미터를 95.3% 줄이면서 일반 GPU(4GB VRAM)에서도 학습이 가능함을 검증합니다.
 
 ## 발표 영상
@@ -26,9 +23,9 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 
 ## 주요 실험 결과
 
-### BN-Only Fine-tuning 결과 (실측)
+### BN + Head Fine-tuning 결과 (실측)
 
-**지표 정의 및 근거 자료 (BN-only)**:
+**지표 정의 및 근거 자료 (BN + Head)**:
 - **[전체 검증 정확도 (122 classes)]**: `72.63%` (근거: `AI_Benchmark/ablation_results/bn_only/results.npy`)
 - **[Top-25 macro accuracy]**: `78.76%` (근거: `AI_Benchmark/ablation_results/bn_only/top25_metrics.json`)
 - **[Top-25 + OTHER 혼동 행렬]**:
@@ -39,7 +36,7 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
   - `AI_Benchmark/ablation_results/bn_only/y_true.npy`
   - `AI_Benchmark/ablation_results/bn_only/y_pred.npy`
 
-| Metric | BN-Only (제안) | Full Fine-tuning | 개선 |
+| Metric | BN + Head (제안) | Full Fine-tuning | 개선 |
 |--------|----------------|------------------|------|
 | **Trainable Parameters** | **1.2M (4.7%)** | 24.7M (99.8%) | **-95.3%** |
 | **Best Val Accuracy** | **73.50%** | 73.40% | **+0.10%p** |
@@ -50,9 +47,14 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 | **Training Time (실측)** | **2.7h** | 4.0h | **-33%** |
 
 **요약**:
-- 학습 파라미터 95.3% 감소, Full FT 대비 검증 정확도 +0.10%p
-- 과적합 억제: Train-Val gap +0.6% (Full FT: +23.7%)
-- 재현성: 학습 이력 JSON 및 random seed 42 고정
+- Full FT 대비 학습 파라미터 95.3% 감소, 검증 정확도는 비슷한 수준 (73.50% vs 73.40%. +0.10%p 차이는 단일 실행 결과로, 실행 간 편차 범위 안에 있음)
+- Train-Val gap +0.6% (Full FT: +23.7%)
+- 학습 이력은 JSON으로 저장
+
+> [!WARNING]
+> 위 결과는 validation set 기준으로 선택한 단일 실행 결과이며(별도 test set 없음), 학습 스크립트에 입력 전처리 버그가 있습니다.
+> "Efficiency Score"(정확도 / 백만 파라미터)와 "Top-25 macro accuracy"(빈도 상위 25개 클래스만 집계)는 임의로 정의한 지표이므로 대표 결과로 보면 안 됩니다.
+> [알려진 문제](#알려진-문제) 참조.
 
 **실험 결과 상세**: [Ablation Study 스크립트](scripts/README.ko.md) 및 [AI 벤치마크 결과](AI_Benchmark/README.ko.md) 참조
 
@@ -62,7 +64,7 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 
 ![Overfitting & Efficiency](docs/figures/bn_vs_full_gap_eff.png)
 
-*그림: BN-Only vs Full Fine-tuning 4가지 핵심 지표 비교 (35에포크 결과)*
+*그림: BN + Head vs Full Fine-tuning 4가지 핵심 지표 비교 (35에포크 결과)*
 
 ---
 
@@ -70,9 +72,9 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 
 ### 핵심 기능
 - **ResNet50 기반 전이학습**: ImageNet 사전학습 모델을 견종 분류에 맞게 파인튜닝
-- **BN-Only 파인튜닝**: Convolutional 레이어를 동결하고 BatchNormalization 레이어만 학습
+- **BN + Head 파인튜닝**: Convolutional 가중치는 모두 동결하고, backbone의 BatchNormalization 레이어(~53K params)와 분류 헤드(~1.1M params)를 학습
   - 학습 파라미터 95.3% 감소 (24.7M → 1.2M)
-  - GPU 메모리 62% 절감 (~8GB → ~3GB)
+  - GPU 메모리 약 62% 절감 (실측 아닌 추정치: ~8GB → ~3GB)
   - 학습 시간 33% 단축 (4.0h → 2.7h)
   - Train-Val gap +0.6%로 과적합 억제
 - **신뢰도 분석**: 예측 신뢰도 수준 평가 및 안내 제공
@@ -92,15 +94,18 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 
 ## 모델 아키텍처
 
-### BN-Only Fine-tuning 전략
+### BN + Head Fine-tuning 전략
 
-![BN-Only Architecture](docs/figures/architecture.png)
+![BN + Head Architecture](docs/figures/architecture.png)
 
-**핵심 아이디어**: Convolutional 레이어는 동결하고 BatchNormalization 레이어만 학습합니다.
+**핵심 아이디어**: Convolutional 레이어는 동결하고, backbone의 BatchNormalization 레이어와 새 분류 헤드를 함께 학습합니다.
 
 - **동결 레이어**: Conv 레이어 (23.5M params) - ImageNet 표현 유지
-- **학습 레이어**: BN 레이어 (1.2M params) - 도메인 적응
-- **커스텀 헤드**: GAP → BN → Dropout → Dense → BN → Dropout → Dense(122)
+- **학습 (backbone)**: BN gamma/beta (~53K params)
+- **학습 (헤드, ~1.1M params)**: GAP → BN → Dropout → Dense(512) → BN → Dropout → Dense(122)
+
+> [!NOTE]
+> 학습 파라미터 1.2M 중 약 95%는 BN이 아니라 헤드에 있습니다. Head-only baseline의 학습 파라미터가 약 1.12M이므로, BN + Head는 여기에 약 4.5%만 더한 구성입니다.
 
 **특징**:
 - 학습 파라미터 95.3% 감소
@@ -115,7 +120,7 @@ ResNet50 기반 견종 분류 시스템으로, 자원 효율적인 BN-Only fine-
 Fine-Grained-Dog-Classification/
 ├── scripts/                      # Ablation Study 스크립트 *
 │   ├── README.md / README.ko.md  # 스크립트 가이드
-│   ├── train_simple.py           # BN-Only 학습
+│   ├── train_simple.py           # BN + Head 학습
 │   ├── train_full_finetuning.py  # Full FT 학습 (35ep)
 │   ├── train_head_only.py        # Head-Only ablation 베이스라인
 │   └── compare_bn_vs_full.py     # 결과 비교
@@ -123,8 +128,8 @@ Fine-Grained-Dog-Classification/
 ├── ablation_results/             # 실험 결과 *
 │   ├── bn_vs_full_comparison.png
 │   ├── train_val_comparison.png
-│   ├── bn_only/                  # BN-Only 결과 (73.50%, 35ep)
-│   ├── head_only/                # Head-Only ablation (7.06%, 35ep)
+│   ├── bn_only/                  # BN + Head 결과 (73.50%, 35ep)
+│   ├── head_only/                # Head-Only ablation (7.06%, 35ep; 전처리 버그로 인한 비정상 결과, 재실험 예정)
 │   ├── full_finetuning/          # Full FT 원본 결과
 │   └── full_finetuning_35ep/     # Full FT 35ep 결과 (73.40%)
 │
@@ -134,7 +139,7 @@ Fine-Grained-Dog-Classification/
 │   └── model_visualizations/     # 아키텍처 다이어그램
 │
 ├── Dataset_Stanford/             # 데이터셋
-│   └── Stanford_Images/          # 122 견종 (20,753 images)
+│   └── Stanford_Images/          # 122 견종 (20,754 images)
 │
 ├── config/                       # 설정 관리
 │   ├── settings.py               # 설정 클래스
@@ -273,15 +278,15 @@ visualize_gradcam(model, "/path/to/image.jpg", class_idx=0)
 
 ### 파인튜닝 전략
 
-#### BN-Only 파인튜닝 (자원 제약 환경 권장)
+#### BN + Head 파인튜닝 (자원 제약 환경 권장)
 ```python
 from core import create_custom_model_bn_only
 model = create_custom_model_bn_only(num_classes=120)
 ```
-- **전략**: BatchNormalization 레이어만 학습 가능
-- **학습 파라미터**: ~1.2M (전체의 5%)
-- **GPU 메모리**: ~2.8GB
-- **학습 시간**: ~2.6시간
+- **전략**: backbone BatchNormalization 레이어 + 분류 헤드 학습 (Conv 가중치 전부 동결)
+- **학습 파라미터**: ~1.2M (전체의 ~4.7%, 그중 ~1.1M이 헤드)
+- **GPU 메모리**: ~3GB (추정)
+- **학습 시간**: ~2.7시간
 - **사용 사례**: 제한된 GPU 메모리, 빠른 실험, 엣지 배포
 
 #### 표준 파인튜닝 (최대 성능)
@@ -416,6 +421,22 @@ from V2_3_5_AI_Practical_Refactor import predict_breed
 # 새로운 방식 (V3_5 모듈화)
 from dog_breed_classifier_v3_5 import predict_breed
 ```
+
+## 알려진 문제
+
+내부 검토에서 아래 문제들이 확인되었습니다. 재실험 전까지 위 결과는 이 한계를 감안해서 봐야 합니다.
+
+1. **학습 스크립트의 ResNet50 입력 전처리 오류.** `scripts/train_*.py`와 `core/data_processing.py`는 `rescale=1./255`를 사용하지만, Keras ImageNet ResNet50 가중치는 `tf.keras.applications.resnet50.preprocess_input`(BGR, 평균값 빼기)을 전제로 합니다. 학습 가능한 BN은 batch 통계로 이 불일치를 일부 흡수할 수 있지만, 완전히 동결된 backbone은 그렇지 못합니다.
+2. **Head-only 결과(7.06%)는 유효하지 않습니다.** head-only 학습의 실제 한계가 아니라 1번 문제 때문일 가능성이 매우 높으므로, "BN 레이어가 핵심"이라는 근거로 쓰면 안 됩니다. 재실험 예정입니다.
+3. **학습/추론 전처리 불일치.** 학습은 `1/255` rescale을 쓰는데, 예측에 쓰이는 `core.data_processing.preprocess_image`는 `preprocess_input`을 적용합니다. 따라서 CLI 예측 시 모델은 학습 때와 다른 입력 분포를 받습니다.
+4. **방법 명칭.** 기존 이름은 "BN-Only"였지만 학습 파라미터 ~1.2M 중 약 95%가 분류 헤드에 있어 "BN + Head"로 바꿨습니다. 코드 식별자(`create_custom_model_bn_only`, `bn_only/`)는 호환성을 위해 기존 이름을 유지합니다.
+5. **별도 test set 없음, 단일 실행.** checkpoint 저장, early stopping, 보고한 "best val accuracy"가 모두 같은 validation split을 씁니다. 설정별로 한 번씩만 실행했으므로 Full FT 대비 +0.10%p 차이는 통계적으로 의미가 없습니다.
+6. **Random seed 미고정.** 이전 README에는 "random seed 42 고정"이라고 적혀 있었지만, 학습 스크립트에는 seed 설정이 없습니다. 실행 결과를 그대로 재현할 수 없습니다.
+7. **Full FT baseline 미튜닝.** BN + Head와 같은 Adam lr = 1e-4를 사용했고(더 낮은 lr이나 레이어별 lr 미적용), 과적합 일부는 전략이 아니라 학습 레시피 탓일 수 있습니다.
+8. **임의 정의 지표.** "Efficiency Score"(정확도 / 백만 파라미터)와 "Top-25 macro accuracy"(빈도 상위 25개 클래스만 집계)는 표준 지표가 아닙니다. GPU 메모리 수치는 추정치입니다.
+9. **사전학습 데이터 중복 가능성.** Stanford Dogs 이미지는 ImageNet에서 가져온 것이라, ImageNet으로 사전학습된 backbone이 평가 이미지 일부를 이미 봤을 수 있습니다.
+
+**수정 계획**: 전처리를 모두 `preprocess_input`으로 통일하고, seed를 고정하고, 별도 test split으로 평가하고, 설정마다 여러 seed로 반복 실행한 뒤 결과를 갱신하고 Zenodo 새 버전을 올립니다.
 
 ## 라이선스
 

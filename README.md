@@ -2,14 +2,11 @@
 
 **English** | [한국어](README.ko.md)
 
-![Best Val Accuracy](https://img.shields.io/badge/Best_Val_Accuracy-73.50%25-brightgreen)
-![Top--25 Macro Accuracy](https://img.shields.io/badge/Top--25_Macro_Accuracy-78.76%25-green)
-![Parameter Reduction](https://img.shields.io/badge/Parameter_Reduction-95.3%25-blue)
-![Efficiency Score](https://img.shields.io/badge/Efficiency_Score-21x-orange)
+![Overall Val Accuracy](https://img.shields.io/badge/Overall_Val_Accuracy-72.63%25-brightgreen)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20301203-blue)](https://doi.org/10.5281/zenodo.20301203)
 
-Dog breed classification system using resource-efficient BN-Only fine-tuning on ResNet50.
+Dog breed classification system using resource-efficient BN + Head fine-tuning on ResNet50.
 
 ## Project Context
 
@@ -20,7 +17,7 @@ a missing dog matching platform.
 
 The full system included FastAPI-based real-time breed matching, 2048-dim ResNet50
 feature extraction for similarity search, and a web client interface.
-**This repo focuses specifically on the BN-Only fine-tuning research**,
+**This repo focuses specifically on the BN + Head fine-tuning research**,
 which reduced trainable parameters by 95.3% while enabling training on consumer GPUs (4GB VRAM).
 
 ## Presentations
@@ -29,9 +26,9 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 
 ## Key Results
 
-### BN-Only Fine-tuning Results
+### BN + Head Fine-tuning Results
 
-**Metric definition & evidence (BN-only)**:
+**Metric definition & evidence (BN + Head)**:
 - **[Overall validation accuracy (122 classes)]**: `72.63%` (see `AI_Benchmark/ablation_results/bn_only/results.npy`)
 - **[Top-25 macro accuracy]**: `78.76%` (see `AI_Benchmark/ablation_results/bn_only/top25_metrics.json`)
 - **[Top-25 + OTHER confusion matrices]**:
@@ -42,7 +39,7 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
   - `AI_Benchmark/ablation_results/bn_only/y_true.npy`
   - `AI_Benchmark/ablation_results/bn_only/y_pred.npy`
 
-| Metric | BN-Only (Proposed) | Full Fine-tuning | Improvement |
+| Metric | BN + Head (Proposed) | Full Fine-tuning | Improvement |
 |--------|-------------------|------------------|-------------|
 | **Trainable Parameters** | **1.2M (4.7%)** | 24.7M (99.8%) | **-95.3%** |
 | **Best Val Accuracy** | **73.50%** | 73.40% | **+0.10%p** |
@@ -53,9 +50,14 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 | **Training Time (Actual)** | **2.7h** | 4.0h | **-33%** |
 
 **Summary**:
-- 95.3% trainable parameter reduction while maintaining Full FT accuracy (+0.10%p)
-- Minimal overfitting: Train-Val gap +0.6% vs +23.7% for Full FT
-- Reproducible setup: training history JSON and fixed random seed 42
+- 95.3% fewer trainable parameters than Full FT with comparable validation accuracy (73.50% vs 73.40%; the +0.10%p gap is a single run and within run-to-run noise)
+- Lower train-val gap: +0.6% vs +23.7% for Full FT
+- Training history saved as JSON
+
+> [!WARNING]
+> These results come from single runs selected on the validation set (no held-out test set), and the training scripts have a known input-preprocessing bug.
+> "Efficiency Score" (accuracy / M params) and "Top-25 macro accuracy" (25 most frequent classes only) are ad-hoc metrics and should not be read as headline results.
+> See [Known Issues](#known-issues).
 
 **Detailed Results**: See [Ablation Study Scripts](scripts/README.md) and [AI Benchmark Results](AI_Benchmark/README.md)
 
@@ -65,7 +67,7 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 
 ![Overfitting & Efficiency](docs/figures/bn_vs_full_gap_eff.png)
 
-*Figure: BN-Only vs Full Fine-tuning across 4 key metrics (35-epoch results)*
+*Figure: BN + Head vs Full Fine-tuning across 4 key metrics (35-epoch results)*
 
 ---
 
@@ -73,9 +75,9 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 
 ### Core Functionality
 - **ResNet50 Transfer Learning**: ImageNet-pretrained ResNet50 fine-tuned for dog breed classification
-- **BN-Only Fine-tuning**: Trains only BatchNormalization layers while keeping convolutional weights frozen
+- **BN + Head Fine-tuning**: Freezes all convolutional weights; trains the backbone BatchNormalization layers (~53K params) and the classification head (~1.1M params)
   - 95.3% reduction in trainable parameters (24.7M → 1.2M)
-  - 62% reduction in GPU memory usage (~8GB → ~3GB)
+  - ~62% lower GPU memory usage (estimated, not measured: ~8GB → ~3GB)
   - 33% faster training time (4.0h → 2.7h)
   - Train-Val gap reduced to +0.6%
 - **Confidence Analysis**: Confidence level assessment with recommendations
@@ -95,15 +97,18 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 
 ## Model Architecture
 
-### BN-Only Fine-tuning Strategy
+### BN + Head Fine-tuning Strategy
 
-![BN-Only Architecture](docs/figures/architecture.png)
+![BN + Head Architecture](docs/figures/architecture.png)
 
-**Core Idea**: Freeze convolutional layers and train only BatchNormalization layers.
+**Core Idea**: Freeze convolutional layers; train the backbone BatchNormalization layers together with a new classification head.
 
 - **Frozen Layers**: Conv layers (23.5M params) - preserve ImageNet features
-- **Trainable Layers**: BN layers (1.2M params) - domain adaptation
-- **Custom Head**: GAP → BN → Dropout → Dense → BN → Dropout → Dense(122)
+- **Trainable (backbone)**: BN gamma/beta (~53K params)
+- **Trainable (head, ~1.1M params)**: GAP → BN → Dropout → Dense(512) → BN → Dropout → Dense(122)
+
+> [!NOTE]
+> About 95% of the 1.2M trainable parameters are in the head, not the BN layers. The Head-only baseline has about 1.12M trainable parameters, so BN + Head adds only about 4.5% on top of it.
 
 **Key Properties**:
 - 95.3% parameter reduction
@@ -118,7 +123,7 @@ which reduced trainable parameters by 95.3% while enabling training on consumer 
 Fine-Grained-Dog-Classification/
 ├── scripts/                      # Ablation study scripts *
 │   ├── README.md / README.ko.md  # Script guides
-│   ├── train_simple.py           # BN-Only training
+│   ├── train_simple.py           # BN + Head training
 │   ├── train_full_finetuning.py  # Full FT training (35ep)
 │   ├── train_head_only.py        # Head-Only ablation baseline
 │   └── compare_bn_vs_full.py     # Results comparison
@@ -126,8 +131,8 @@ Fine-Grained-Dog-Classification/
 ├── ablation_results/             # Experimental results *
 │   ├── bn_vs_full_comparison.png
 │   ├── train_val_comparison.png
-│   ├── bn_only/                  # BN-Only results (73.50%, 35ep)
-│   ├── head_only/                # Head-Only ablation (7.06%, 35ep)
+│   ├── bn_only/                  # BN + Head results (73.50%, 35ep)
+│   ├── head_only/                # Head-Only ablation (7.06%, 35ep; invalid, preprocessing bug, re-run pending)
 │   ├── full_finetuning/          # Full FT original results
 │   └── full_finetuning_35ep/     # Full FT 35ep results (73.40%)
 │
@@ -137,7 +142,7 @@ Fine-Grained-Dog-Classification/
 │   └── model_visualizations/     # Architecture diagrams
 │
 ├── Dataset_Stanford/             # Dataset
-│   └── Stanford_Images/          # 122 breeds (20,753 images)
+│   └── Stanford_Images/          # 122 breeds (20,754 images)
 │
 ├── config/                       # Configuration
 │   ├── settings.py               # Config class
@@ -276,15 +281,15 @@ visualize_gradcam(model, "/path/to/image.jpg", class_idx=0)
 
 ### Fine-tuning Strategies
 
-#### BN-Only Fine-tuning (Recommended for Resource-Constrained Environments)
+#### BN + Head Fine-tuning (Recommended for Resource-Constrained Environments)
 ```python
 from core import create_custom_model_bn_only
 model = create_custom_model_bn_only(num_classes=120)
 ```
-- **Strategy**: Only BatchNormalization layers trainable
-- **Trainable Params**: ~1.2M (5% of total)
-- **GPU Memory**: ~2.8GB
-- **Training Time**: ~2.6h
+- **Strategy**: Backbone BatchNormalization layers + classification head trainable (all conv weights frozen)
+- **Trainable Params**: ~1.2M (~4.7% of total; ~1.1M of it is the head)
+- **GPU Memory**: ~3GB (estimated)
+- **Training Time**: ~2.7h
 - **Use Case**: Limited GPU memory, faster experimentation, edge deployment
 
 #### Standard Fine-tuning (Maximum Performance)
@@ -419,6 +424,22 @@ from V2_3_5_AI_Practical_Refactor import predict_breed
 # New way (V3_5 modular)
 from dog_breed_classifier_v3_5 import predict_breed
 ```
+
+## Known Issues
+
+An internal review found the following problems. The results above should be read with these caveats until the experiments are re-run.
+
+1. **Wrong ResNet50 input preprocessing in the training scripts.** `scripts/train_*.py` and `core/data_processing.py` use `rescale=1./255`, but Keras ImageNet ResNet50 weights expect `tf.keras.applications.resnet50.preprocess_input` (BGR, mean-subtracted). Trainable BN layers can partly absorb this mismatch with batch statistics; a fully frozen backbone cannot.
+2. **The Head-only result (7.06%) is invalid.** It is almost certainly caused by issue 1, not by a real limitation of head-only training. It should not be used as evidence that "BN layers are key". Re-run pending.
+3. **Train/inference preprocessing mismatch.** Training uses `1/255` rescaling, while `core.data_processing.preprocess_image` (used for prediction) applies `preprocess_input`. Predictions from the CLI therefore see a different input distribution than the model was trained on.
+4. **Method naming.** The method was previously called "BN-Only", but about 95% of its ~1.2M trainable parameters are in the classification head. It has been renamed "BN + Head". Code identifiers (`create_custom_model_bn_only`, `bn_only/`) keep the old name for compatibility.
+5. **No held-out test set; single runs.** Checkpointing, early stopping, and the reported "best val accuracy" all use the same validation split. Each configuration was run once, so the +0.10%p difference vs Full FT is not statistically meaningful.
+6. **Random seeds are not fixed.** An earlier version of this README claimed "fixed random seed 42", but the training scripts set no seeds. Runs are not bit-for-bit reproducible.
+7. **Full FT baseline is not tuned.** It uses the same Adam lr = 1e-4 as BN + Head (no lower or layer-wise lr), so its overfitting may partly reflect the recipe rather than the strategy.
+8. **Ad-hoc metrics.** "Efficiency Score" (accuracy / M params) and "Top-25 macro accuracy" (25 most frequent classes only) are not standard metrics. GPU memory figures are estimates.
+9. **Possible pretraining overlap.** Stanford Dogs images are drawn from ImageNet, so the ImageNet-pretrained backbone may have seen some of the evaluation images.
+
+**Planned fix**: switch to `preprocess_input` everywhere, fix seeds, evaluate on a held-out test split, run each configuration with several seeds, then update the results and publish a new Zenodo version.
 
 ## License
 

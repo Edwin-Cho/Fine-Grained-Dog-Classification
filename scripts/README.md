@@ -2,14 +2,14 @@
 
 > **English** | [한국어](README.ko.md)
 
-This directory contains training and comparison scripts for the ablation study comparing BN-Only fine-tuning vs Full Fine-tuning strategies.
+This directory contains training and comparison scripts for the ablation study comparing BN + Head fine-tuning vs Full Fine-tuning strategies.
 
 ## Files
 
 ### Training Scripts
 
-#### `train_simple.py` - BN-Only Fine-tuning (Proposed Method)
-- **Strategy**: Only BatchNormalization layers trainable
+#### `train_simple.py` - BN + Head Fine-tuning (Proposed Method)
+- **Strategy**: Backbone BatchNormalization layers + classification head trainable (conv weights frozen; ~1.1M of the 1.2M params are in the head)
 - **Parameters**: 1.2M (4.7%)
 - **Training Time**: ~2.7h
 - **Results**: 73.50% validation accuracy (Best)
@@ -62,11 +62,11 @@ All scripts save results to `../ablation_results/`:
 ablation_results/
 ├── bn_vs_full_comparison.png       # Main comparison figure
 ├── train_val_comparison.png        # Overfitting analysis
-├── bn_only/                        # BN-Only (73.50%, 35ep)
+├── bn_only/                        # BN + Head (73.50%, 35ep)
 │   ├── bn_only_best.h5
 │   ├── training_history.json
 │   └── training_history.png
-├── head_only/                      # Head-Only (7.06%, 35ep)
+├── head_only/                      # Head-Only (7.06%, 35ep; invalid, preprocessing bug, re-run pending)
 │   ├── head_only_best.h5
 │   ├── training_history.json
 │   └── training_history.png
@@ -89,7 +89,7 @@ ablation_results/
 
 ## Key Findings
 
-| Metric | BN-Only | Full FT | Improvement |
+| Metric | BN + Head | Full FT | Improvement |
 |--------|---------|---------|-------------|
 | **Trainable Params** | 1.2M | 24.7M | **-95.3%** |
 | **Val Accuracy** | **73.50%** | 73.40% | **+0.10%p** |
@@ -100,11 +100,11 @@ ablation_results/
 
 1. **Parameter Optimization**
    - 95.3% parameter reduction while matching/slightly exceeding Full FT (+0.10%p)
-   - Head-Only (same ~1.1M params) achieves only 7.06% — confirms BN layers are key
+   - Head-Only (~1.1M params) reached only 7.06%. This is almost certainly caused by the `rescale=1./255` preprocessing bug (ResNet50 expects `preprocess_input`), so it is not evidence about BN layers. Re-run pending.
    - Comparable or slightly better validation accuracy
 
 2. **Overfitting Prevention**
-   - BN-Only: Train-Val gap +0.6%
+   - BN + Head: Train-Val gap +0.6%
    - Full FT: Train-Val gap +23.7% (early stop at epoch 24)
    - Frozen backbone acts as an implicit regularizer
 
@@ -127,7 +127,7 @@ Run complete ablation study:
 ```bash
 cd scripts
 
-# 1. Train BN-Only (2.7h)
+# 1. Train BN + Head (2.7h)
 python train_simple.py
 
 # 2. Train Full FT (4.0h)
@@ -141,7 +141,7 @@ python compare_bn_vs_full.py
 
 ## System Requirements
 
-### BN-Only Fine-tuning
+### BN + Head Fine-tuning
 - **GPU Memory**: ~3GB
 - **System RAM**: 8GB recommended
 - **Storage**: ~500MB
@@ -170,11 +170,11 @@ python compare_bn_vs_full.py
 
 Scripts were executed on November 8, 2025:
 
-- **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
-- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation baseline
+- **BN + Head**: 73.50% validation accuracy (1.2M params, 35 epochs)
+- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — invalid (preprocessing bug), re-run pending
 - **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
 - **Comparison Figures**: Generated PDF and PNG plots
-- **Reproducibility**: Random seed fixed to 42
+- **Reproducibility**: Random seeds are not fixed in the scripts (an earlier version of this file incorrectly said seed 42). Single run per configuration.
 
 ## Contact
 

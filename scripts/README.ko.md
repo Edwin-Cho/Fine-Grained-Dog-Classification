@@ -2,14 +2,14 @@
 
 > [English Version](README.md) | **한국어**
 
-이 디렉토리는 BN-Only fine-tuning과 Full Fine-tuning 전략을 비교하는 Ablation Study를 위한 학습 및 비교 스크립트를 포함합니다.
+이 디렉토리는 BN + Head fine-tuning과 Full Fine-tuning 전략을 비교하는 Ablation Study를 위한 학습 및 비교 스크립트를 포함합니다.
 
 ## 파일 구성
 
 ### 학습 스크립트
 
-#### `train_simple.py` - BN-Only Fine-tuning (제안 방법)
-- **전략**: BatchNormalization 레이어만 학습 가능
+#### `train_simple.py` - BN + Head Fine-tuning (제안 방법)
+- **전략**: backbone BatchNormalization 레이어 + 분류 헤드 학습 (Conv 가중치 동결, 1.2M 중 ~1.1M이 헤드)
 - **파라미터**: 1.2M (4.7%)
 - **학습 시간**: ~2.7시간
 - **결과**: 73.50% 검증 정확도 (Best)
@@ -62,11 +62,11 @@ python compare_bn_vs_full.py
 ablation_results/
 ├── bn_vs_full_comparison.png       # 메인 비교 그래프
 ├── train_val_comparison.png        # 과적합 분석
-├── bn_only/                        # BN-Only (73.50%, 35ep)
+├── bn_only/                        # BN + Head (73.50%, 35ep)
 │   ├── bn_only_best.h5
 │   ├── training_history.json
 │   └── training_history.png
-├── head_only/                      # Head-Only (7.06%, 35ep)
+├── head_only/                      # Head-Only (7.06%, 35ep; 전처리 버그로 인한 비정상 결과, 재실험 예정)
 │   ├── head_only_best.h5
 │   ├── training_history.json
 │   └── training_history.png
@@ -89,7 +89,7 @@ ablation_results/
 
 ## 핵심 발견
 
-| 지표 | BN-Only | Full FT | 개선 |
+| 지표 | BN + Head | Full FT | 개선 |
 |------|---------|---------|------|
 | **학습 파라미터** | 1.2M | 24.7M | **-95.3%** |
 | **검증 정확도** | **73.50%** | 73.40% | **+0.10%p** |
@@ -100,11 +100,11 @@ ablation_results/
 
 1. **파라미터 최적화**
    - 95.3% 파라미터 감소하면서 Full FT 대비 검증 정확도 +0.10%p
-   - Head-Only (~1.1M params)은 7.06% 달성 — BN 레이어의 핵심 역할 확인
+   - Head-Only (~1.1M params)는 7.06%에 그쳤습니다. 이는 `rescale=1./255` 전처리 버그(ResNet50은 `preprocess_input` 필요) 때문일 가능성이 매우 높아 BN 레이어의 역할을 보여주는 근거가 아닙니다. 재실험 예정입니다.
    - 동등 이상의 검증 성능 유지
 
 2. **과적합 방지**
-   - BN-Only: Train-Val gap +0.6%
+   - BN + Head: Train-Val gap +0.6%
    - Full FT: Train-Val gap +23.7% (ep24에서 early stop)
    - 동결된 backbone이 암묵적 정규화 역할 수행
 
@@ -127,7 +127,7 @@ ablation_results/
 ```bash
 cd scripts
 
-# 1. BN-Only 학습 (2.7시간)
+# 1. BN + Head 학습 (2.7시간)
 python train_simple.py
 
 # 2. Full FT 학습 (4.0시간)
@@ -141,7 +141,7 @@ python compare_bn_vs_full.py
 
 ## 시스템 요구사항
 
-### BN-Only Fine-tuning
+### BN + Head Fine-tuning
 - **GPU 메모리**: ~3GB
 - **시스템 RAM**: 8GB 권장
 - **저장 공간**: ~500MB
@@ -170,11 +170,11 @@ python compare_bn_vs_full.py
 
 2025년 11월 8일 실행 결과:
 
-- **BN-Only**: 73.50% validation accuracy (1.2M params, 35 epochs)
-- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — ablation 베이스라인
+- **BN + Head**: 73.50% validation accuracy (1.2M params, 35 epochs)
+- **Head-Only**: 7.06% validation accuracy (1.1M params, 35 epochs) — 전처리 버그로 인한 비정상 결과, 재실험 예정
 - **Full FT**: 73.40% validation accuracy (24.7M params, best @ ep14, early stop @ ep24)
 - **비교 그래프**: PDF 및 PNG 그래프 생성
-- **재현성**: Random seed 42 고정
+- **재현성**: 스크립트에 random seed가 고정되어 있지 않습니다(이전 문서의 'seed 42 고정'은 사실과 달랐음). 설정별 단일 실행입니다.
 
 ## 문의
 

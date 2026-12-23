@@ -5,7 +5,7 @@ Head-Only Training Script
 Ablation baseline: only the classification head (GAP + BN + Dense layers)
 is trainable. The entire ResNet-50 backbone is frozen (~0.5M trainable params).
 
-Author: HyunHeum Cho
+Author: HyonHeum Cho
 Date: 2026.05.18
 """
 

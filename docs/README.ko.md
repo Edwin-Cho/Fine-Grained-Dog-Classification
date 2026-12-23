@@ -39,7 +39,7 @@ Fine-Grained Dog Classification 프로젝트의 상세 문서를 모아둔 디�
 
 #### [Model_Layer.md](Model_Layer.md)
 - **설명**: 모델 아키텍처 상세 설명
-- **내용**: BN-Only 전략, 레이어 분석, 파라미터
+- **내용**: BN + Head 전략, 레이어 분석, 파라미터
 - **언어**: 한국어
 
 ### 개발
